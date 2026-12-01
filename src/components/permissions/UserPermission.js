@@ -213,41 +213,41 @@ const UserPermission = () => {
 
       let savedPermissionId = row.permissionId;
 
-if (row.permissionId) {
-  const response = await updateUserPermission(
-    row.permissionId,
-    changedFields
-  );
+      if (row.permissionId) {
+        const response = await updateUserPermission(
+          row.permissionId,
+          changedFields
+        );
 
-  savedPermissionId =
-    response.userPermission?._id || row.permissionId;
-} else {
-  const response = await addUserPermission({
-    userId: selectedUserId,
-    functionId: row.functionId,
-    canAdd: row.canAdd,
-    canEdit: row.canEdit,
-    canView: row.canView,
-    canDelete: row.canDelete,
-  });
+        savedPermissionId =
+          response.userPermission?._id || row.permissionId;
+      } else {
+        const response = await addUserPermission({
+          userId: selectedUserId,
+          functionId: row.functionId,
+          canAdd: row.canAdd,
+          canEdit: row.canEdit,
+          canView: row.canView,
+          canDelete: row.canDelete,
+        });
 
-  savedPermissionId = response.userPermission?._id;
-}
+        savedPermissionId = response.userPermission?._id;
+      }
 
       // Update the original values after successful saving.
       setPermissionRows((previousRows) =>
         previousRows.map((currentRow) =>
           currentRow.functionId === row.functionId
             ? {
-                ...currentRow,
-                permissionId: currentRow.permissionId || savedPermissionId,
-                original: {
-                  canAdd: currentRow.canAdd,
-                  canEdit: currentRow.canEdit,
-                  canView: currentRow.canView,
-                  canDelete: currentRow.canDelete,
-                },
-              }
+              ...currentRow,
+              permissionId: currentRow.permissionId || savedPermissionId,
+              original: {
+                canAdd: currentRow.canAdd,
+                canEdit: currentRow.canEdit,
+                canView: currentRow.canView,
+                canDelete: currentRow.canDelete,
+              },
+            }
             : currentRow
         )
       );
@@ -459,9 +459,8 @@ if (row.permissionId) {
                             <td>
                               <button
                                 type="button"
-                                className={`sf-user-permission-save-button ${
-                                  dirty ? "dirty" : ""
-                                }`}
+                                className={`sf-user-permission-save-button ${dirty ? "dirty" : ""
+                                  }`}
                                 disabled={
                                   !dirty ||
                                   savingFunctionId === row.functionId

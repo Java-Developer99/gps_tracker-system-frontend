@@ -90,22 +90,22 @@ function UserView() {
                 setOrganizations({
                     Dealer:
                         results[1].status === "fulfilled" &&
-                        Array.isArray(results[1].value)
+                            Array.isArray(results[1].value)
                             ? results[1].value
                             : [],
                     SubDealer:
                         results[2].status === "fulfilled" &&
-                        Array.isArray(results[2].value)
+                            Array.isArray(results[2].value)
                             ? results[2].value
                             : [],
                     Company:
                         results[3].status === "fulfilled" &&
-                        Array.isArray(results[3].value)
+                            Array.isArray(results[3].value)
                             ? results[3].value
                             : [],
                     Branch:
                         results[4].status === "fulfilled" &&
-                        Array.isArray(results[4].value)
+                            Array.isArray(results[4].value)
                             ? results[4].value
                             : [],
                 });
@@ -325,7 +325,7 @@ function UserView() {
         user.organizationType === "Branch"
             ? organizationName
             : user.branchId?.name ||
-              (user.branchId ? getId(user.branchId) : "Not assigned");
+            (user.branchId ? getId(user.branchId) : "Not assigned");
 
     return (
         <div className="sf-user-view-page">
@@ -394,11 +394,10 @@ function UserView() {
                 </div>
 
                 <div
-                    className={`sf-user-view-status ${
-                        user.status === "active"
-                            ? "sf-user-view-status-active"
-                            : "sf-user-view-status-inactive"
-                    }`}
+                    className={`sf-user-view-status ${user.status === "active"
+                        ? "sf-user-view-status-active"
+                        : "sf-user-view-status-inactive"
+                        }`}
                 >
                     {user.status || "Unknown"}
                 </div>

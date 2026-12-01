@@ -20,6 +20,7 @@ import {
   FiCpu,
   FiShield,
   FiUserCheck,
+  FiCode,
 } from "react-icons/fi";
 import { useState } from "react";
 import { usePermission } from "../../context/PermissionContext";
@@ -327,6 +328,16 @@ function Sidebar() {
                     >
                       <FiShield />
                       <span>UserType Permissions</span>
+                    </NavLink>
+                    <NavLink
+                      to="/function"
+                      onClick={closeMobile}
+                      className={({ isActive }) =>
+                        `sf-nav-link ${isActive ? "active" : ""}`
+                      }
+                    >
+                      <FiCode />
+                      <span>Function</span>
                     </NavLink>
                   </div>
                 )}

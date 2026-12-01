@@ -355,7 +355,7 @@ function UserList() {
                                         key={user.id}
                                         className={
                                             openMenuId === user.id &&
-                                            index >= filteredUsers.length - 2
+                                                index >= filteredUsers.length - 2
                                                 ? "sf-user-menu-up"
                                                 : ""
                                         }
@@ -389,13 +389,12 @@ function UserList() {
 
                                         <td>
                                             <span
-                                                className={`sf-dealer-status-badge ${
-                                                    user.status?.toLowerCase() === "active"
+                                                className={`sf-dealer-status-badge ${user.status?.toLowerCase() === "active"
                                                         ? "active"
                                                         : user.status?.toLowerCase() === "pending"
                                                             ? "pending"
                                                             : "inactive"
-                                                }`}
+                                                    }`}
                                             >
                                                 <span className="sf-dealer-status-dot"></span>
                                                 {user.status?.charAt(0).toUpperCase() +

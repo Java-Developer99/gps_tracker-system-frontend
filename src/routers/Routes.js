@@ -41,81 +41,83 @@ import EditUser from "../components/user/EditUser";
 import UserView from "../components/user/UserView";
 import UserPermission from "../components/permissions/UserPermission";
 import UserTypePermission from "../components/permissions/UserTypePermission";
+import Function from "../components/permissions/Function";
 
 function AppRoutes() {
-    return (
-      <Routes>
-        {/* Public route */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/about" element={<About/>}/>
-  
-        {/* Protected application routes */}
-        <Route element={<ProtectedRoute />}>
-          <Route element={<AppShell />}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/report" element={<ReportPage />} />
-            <Route path="/live" element={<MapPage />} />
-            <Route path="/playback" element={<Playback />} />
-  
-            {/* Dealer */}
-            <Route path="/dealers" element={<DealerList />} />
-            <Route path="/dealers/add" element={<AddDealer />} />
-            <Route path="/dealers/:id" element={<DealerView />} />
-            <Route path="/dealers/edit/:id" element={<EditDealer />} />
-  
-            {/* SubDealer */}
-            <Route path="/subDealers" element={<SubDealerList />} />
-            <Route path="/subDealer/add" element={<SubDealerAdd />} />
-            <Route path="/subDealer/:id" element={<SubDealerView />} />
-            <Route path="/subDealer/edit/:id" element={<SubDealerEdit />} />
-  
-            {/* Company */}
-            <Route path="/companies" element={<CompanyList />} />
-            <Route path="/companies/add" element={<CompanyAdd />} />
-            <Route path="/companies/edit/:id" element={<CompanyEdit />} />
-            <Route path="/companies/:id" element={<CompanyView />} />
-  
-            {/* Branch */}
-            <Route path="/branches" element={<BranchList />} />
-            <Route path="/branches/add" element={<BranchAdd />} />
-            <Route path="/branches/edit/:id" element={<BranchEdit />} />
-            <Route path="/branches/:id" element={<BranchView />} />
-  
-            {/* Vehicle */}
-            <Route path="/vehicles" element={<VehicleList />} />
-            <Route path="/vehicles/add" element={<VehicleAdd />} />
-            <Route path="/vehicles/edit/:id" element={<VehicleEdit />} />
-            <Route path="/vehicles/:id" element={<VehicleView />} />
-  
-            {/* SIM */}
-            <Route path="/sims" element={<SimList />} />
-            <Route path="/sims/add" element={<SimAdd />} />
-            <Route path="/sims/edit/:id" element={<SimEdit />} />
-            <Route path="/sims/:id" element={<SimView />} />
+  return (
+    <Routes>
+      {/* Public route */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/about" element={<About />} />
 
-            {/* Device */}
-            <Route path="/device" element={<DeviceList/>}/>
-            <Route path="/device/add" element={<DeviceAdd/>}/>
-            <Route path="/device/:id" element={<DeviceView/>}/>
-            <Route path="/device/edit/:id" element={<DeviceEdit/>}/>
+      {/* Protected application routes */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppShell />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/report" element={<ReportPage />} />
+          <Route path="/live" element={<MapPage />} />
+          <Route path="/playback" element={<Playback />} />
 
-            {/* User */}
-            <Route path="/user" element={<UserList/>}/>
-            <Route path="/user/add" element={<AddUser/>}/>
-            <Route path="/user/edit/:id" element={<EditUser/>}/>
-            <Route path="/user/:id" element={<UserView/>}/>
+          {/* Dealer */}
+          <Route path="/dealers" element={<DealerList />} />
+          <Route path="/dealers/add" element={<AddDealer />} />
+          <Route path="/dealers/:id" element={<DealerView />} />
+          <Route path="/dealers/edit/:id" element={<EditDealer />} />
 
-            {/* UserPermissions */}
-            <Route path="/user-permissions" element={<UserPermission/>}/>
-            <Route path="/userType-permissions" element={<UserTypePermission/>}/>
+          {/* SubDealer */}
+          <Route path="/subDealers" element={<SubDealerList />} />
+          <Route path="/subDealer/add" element={<SubDealerAdd />} />
+          <Route path="/subDealer/:id" element={<SubDealerView />} />
+          <Route path="/subDealer/edit/:id" element={<SubDealerEdit />} />
 
-            
-          </Route>
+          {/* Company */}
+          <Route path="/companies" element={<CompanyList />} />
+          <Route path="/companies/add" element={<CompanyAdd />} />
+          <Route path="/companies/edit/:id" element={<CompanyEdit />} />
+          <Route path="/companies/:id" element={<CompanyView />} />
+
+          {/* Branch */}
+          <Route path="/branches" element={<BranchList />} />
+          <Route path="/branches/add" element={<BranchAdd />} />
+          <Route path="/branches/edit/:id" element={<BranchEdit />} />
+          <Route path="/branches/:id" element={<BranchView />} />
+
+          {/* Vehicle */}
+          <Route path="/vehicles" element={<VehicleList />} />
+          <Route path="/vehicles/add" element={<VehicleAdd />} />
+          <Route path="/vehicles/edit/:id" element={<VehicleEdit />} />
+          <Route path="/vehicles/:id" element={<VehicleView />} />
+
+          {/* SIM */}
+          <Route path="/sims" element={<SimList />} />
+          <Route path="/sims/add" element={<SimAdd />} />
+          <Route path="/sims/edit/:id" element={<SimEdit />} />
+          <Route path="/sims/:id" element={<SimView />} />
+
+          {/* Device */}
+          <Route path="/device" element={<DeviceList />} />
+          <Route path="/device/add" element={<DeviceAdd />} />
+          <Route path="/device/:id" element={<DeviceView />} />
+          <Route path="/device/edit/:id" element={<DeviceEdit />} />
+
+          {/* User */}
+          <Route path="/user" element={<UserList />} />
+          <Route path="/user/add" element={<AddUser />} />
+          <Route path="/user/edit/:id" element={<EditUser />} />
+          <Route path="/user/:id" element={<UserView />} />
+
+          {/* UserPermissions */}
+          <Route path="/user-permissions" element={<UserPermission />} />
+          <Route path="/userType-permissions" element={<UserTypePermission />} />
+          <Route path="/function" element={<Function/>}/>
+
+
         </Route>
-  
-        {/* Default route */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
-      </Routes>
-    );
-  }
+      </Route>
+
+      {/* Default route */}
+      <Route path="/" element={<Navigate to="/login" replace />} />
+    </Routes>
+  );
+}
 export default AppRoutes;

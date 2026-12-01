@@ -420,7 +420,7 @@
   font-size: 10px;
 }
 
-.sf-profile-button > svg {
+.sf-profile-button>svg {
   width: 14px;
 
   color: #64748b;
@@ -466,7 +466,7 @@
   flex-shrink: 0;
 }
 
-.sf-dropdown-user > div:last-child {
+.sf-dropdown-user>div:last-child {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -687,10 +687,12 @@
   .sf-page-content {
     padding: 14px;
   }
+
   .sf-header {
     padding-right: 14px;
   }
-  .sf-profile-button > svg {
+
+  .sf-profile-button>svg {
     display: none;
   }
 }
@@ -707,7 +709,7 @@
   cursor: pointer;
 }
 
-.sf-settings-toggle > span {
+.sf-settings-toggle>span {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -716,4 +718,3 @@
 .sf-nav-submenu {
   padding-left: 18px;
 }
-
