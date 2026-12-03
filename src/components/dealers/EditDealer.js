@@ -203,7 +203,7 @@ function EditDealer() {
              */
 
             setTimeout(() => {
-                navigate(`/dealers/${id}`);
+                navigate(`/dealer/${id}`);
             }, 800);
 
         } catch (err) {
@@ -233,7 +233,7 @@ function EditDealer() {
     */
 
     const handleCancel = () => {
-        navigate(`/dealers/${id}`);
+        navigate(`/dealer/${id}`);
     };
 
 
@@ -274,7 +274,7 @@ function EditDealer() {
                     <button
                         type="button"
                         className="sf-access-denied-button"
-                        onClick={() => navigate("/dealers")}
+                        onClick={() => navigate("/dealer")}
                     >
                         <FiArrowLeft />
                         <span>Back to Dealers</span>

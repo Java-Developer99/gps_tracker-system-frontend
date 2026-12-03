@@ -122,17 +122,17 @@ function DealerList() {
   };
 
   const handleView = (dealerId) => {
-    navigate(`/dealers/${dealerId}`);
+    navigate(`/dealer/${dealerId}`);
     setOpenMenuId(null);
   };
 
   const handleEdit = (dealerId) => {
-    navigate(`/dealers/edit/${dealerId}`);
+    navigate(`/dealer/edit/${dealerId}`);
     setOpenMenuId(null);
   };
 
   const handleAddDealer = () => {
-    navigate("/dealers/add");
+    navigate("/dealer/add");
   };
 
   const handleToggleStatus = async (dealerId) => {
@@ -385,8 +385,8 @@ function DealerList() {
                     <td>
                       <span
                         className={`sf-dealer-status-badge ${dealer.status?.toLowerCase() === "active"
-                            ? "active"
-                            : "inactive"
+                          ? "active"
+                          : "inactive"
                           }`}
                       >
                         <span className="sf-dealer-status-dot"></span>

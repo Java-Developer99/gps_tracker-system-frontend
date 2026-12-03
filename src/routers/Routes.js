@@ -42,6 +42,7 @@ import UserView from "../components/user/UserView";
 import UserPermission from "../components/permissions/UserPermission";
 import UserTypePermission from "../components/permissions/UserTypePermission";
 import Function from "../components/permissions/Function";
+import Alert from "../components/alert/Alert";
 
 function AppRoutes() {
   return (
@@ -59,13 +60,13 @@ function AppRoutes() {
           <Route path="/playback" element={<Playback />} />
 
           {/* Dealer */}
-          <Route path="/dealers" element={<DealerList />} />
-          <Route path="/dealers/add" element={<AddDealer />} />
-          <Route path="/dealers/:id" element={<DealerView />} />
-          <Route path="/dealers/edit/:id" element={<EditDealer />} />
+          <Route path="/dealer" element={<DealerList />} />
+          <Route path="/dealer/add" element={<AddDealer />} />
+          <Route path="/dealer/:id" element={<DealerView />} />
+          <Route path="/dealer/edit/:id" element={<EditDealer />} />
 
           {/* SubDealer */}
-          <Route path="/subDealers" element={<SubDealerList />} />
+          <Route path="/subDealer" element={<SubDealerList />} />
           <Route path="/subDealer/add" element={<SubDealerAdd />} />
           <Route path="/subDealer/:id" element={<SubDealerView />} />
           <Route path="/subDealer/edit/:id" element={<SubDealerEdit />} />
@@ -83,10 +84,10 @@ function AppRoutes() {
           <Route path="/branches/:id" element={<BranchView />} />
 
           {/* Vehicle */}
-          <Route path="/vehicles" element={<VehicleList />} />
-          <Route path="/vehicles/add" element={<VehicleAdd />} />
-          <Route path="/vehicles/edit/:id" element={<VehicleEdit />} />
-          <Route path="/vehicles/:id" element={<VehicleView />} />
+          <Route path="/vehicle" element={<VehicleList />} />
+          <Route path="/vehicle/add" element={<VehicleAdd />} />
+          <Route path="/vehicle/edit/:id" element={<VehicleEdit />} />
+          <Route path="/vehicle/:id" element={<VehicleView />} />
 
           {/* SIM */}
           <Route path="/sims" element={<SimList />} />
@@ -110,6 +111,9 @@ function AppRoutes() {
           <Route path="/user-permissions" element={<UserPermission />} />
           <Route path="/userType-permissions" element={<UserTypePermission />} />
           <Route path="/function" element={<Function/>}/>
+
+          {/* Alert */}
+          <Route path="/alerts" element={<Alert/>}/>
 
 
         </Route>

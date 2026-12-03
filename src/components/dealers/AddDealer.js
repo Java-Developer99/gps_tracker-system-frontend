@@ -95,7 +95,7 @@ function AddDealer() {
             setSuccess("Dealer added successfully.");
 
             setTimeout(() => {
-                navigate("/dealers");
+                navigate("/dealer");
             }, 800);
 
         } catch (err) {
@@ -113,7 +113,7 @@ function AddDealer() {
     };
 
     const handleCancel = () => {
-        navigate("/dealers");
+        navigate("/dealer");
     };
 
     if (permissionsLoading) {
@@ -153,7 +153,7 @@ function AddDealer() {
                     <button
                         type="button"
                         className="sf-access-denied-button"
-                        onClick={() => navigate("/dealers")}
+                        onClick={() => navigate("/dealer")}
                     >
                         <FiArrowLeft />
                         <span>Back to Dealers</span>

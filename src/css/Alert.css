@@ -1,0 +1,358 @@
+
+.alert-page {
+  width: 100%;
+  min-height: 100%;
+  padding: 28px;
+  background: #f7f9fc;
+  color: #1e293b;
+  box-sizing: border-box;
+}
+
+.alert-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 26px;
+}
+
+.alert-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #94a3b8;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.alert-page-header h1 {
+  font-size: 25px;
+  font-weight: 700;
+  margin: 0 0 7px;
+  color: #172b3a;
+}
+
+.alert-page-header p {
+  color: #8492a6;
+  font-size: 13px;
+  margin: 0;
+}
+
+.alert-header-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #e7f5f3;
+  color: #0e8585;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 22px;
+}
+
+/* Main development card */
+
+.alert-coming-soon {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e9eef4;
+  border-radius: 18px;
+  padding: 38px 25px 34px;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(31, 55, 80, 0.035);
+}
+
+.alert-illustration {
+  width: 180px;
+  height: 160px;
+  margin: 0 auto 20px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.alert-orbit {
+  position: absolute;
+  border: 1px dashed #cce9e5;
+  border-radius: 50%;
+}
+
+.alert-orbit-one {
+  width: 145px;
+  height: 145px;
+}
+
+.alert-orbit-two {
+  width: 115px;
+  height: 115px;
+  border-color: #d9e9f1;
+}
+
+.alert-bell-circle {
+  width: 82px;
+  height: 82px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #16a39b, #087b83);
+  color: #ffffff;
+  font-size: 37px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 12px 25px rgba(14, 133, 133, 0.22);
+  z-index: 2;
+}
+
+.alert-bell-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #ff9b54;
+  border: 3px solid white;
+  border-radius: 50%;
+  top: 14px;
+  right: 14px;
+}
+
+.alert-floating-icon {
+  position: absolute;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  background: white;
+  border: 1px solid #e7eef3;
+  box-shadow: 0 5px 15px rgba(31, 55, 80, 0.1);
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0e8585;
+  font-size: 16px;
+}
+
+.alert-floating-one {
+  top: 12px;
+  right: 17px;
+}
+
+.alert-floating-two {
+  bottom: 15px;
+  left: 13px;
+  color: #e49a45;
+}
+
+.alert-floating-three {
+  bottom: 12px;
+  right: 18px;
+  color: #5585c7;
+}
+
+.alert-status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff5e9;
+  color: #c47b2c;
+  border: 1px solid #f8e6cd;
+  border-radius: 30px;
+  padding: 7px 13px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+
+.alert-status-label span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #efa34f;
+}
+
+.alert-coming-soon h2 {
+  font-size: 25px;
+  color: #1c3344;
+  font-weight: 700;
+  margin: 17px 0 10px;
+}
+
+.alert-main-description {
+  max-width: 540px;
+  margin: 0 auto;
+  color: #8492a6;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.alert-progress-wrapper {
+  max-width: 380px;
+  margin: 26px auto 0;
+  text-align: left;
+}
+
+.alert-progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #8492a6;
+  margin-bottom: 9px;
+}
+
+.alert-progress-track {
+  height: 6px;
+  background: #edf2f5;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.alert-progress-fill {
+  height: 100%;
+  width: 65%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #0e8585, #50c5ad);
+}
+
+/* Feature cards */
+
+.alert-features-section {
+  margin-top: 28px;
+}
+
+.alert-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 17px;
+}
+
+.alert-section-heading h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 5px;
+  color: #263c4d;
+}
+
+.alert-section-heading p {
+  margin: 0;
+  color: #94a0b0;
+  font-size: 12px;
+}
+
+.alert-feature-count {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #0e8585;
+  background: #e7f5f3;
+  padding: 8px 11px;
+  border-radius: 7px;
+}
+
+.alert-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.alert-feature-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: #ffffff;
+  border: 1px solid #e9eef4;
+  border-radius: 13px;
+  padding: 19px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.alert-feature-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(31, 55, 80, 0.06);
+}
+
+.alert-feature-icon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #e9f6f4;
+  color: #0e8585;
+  font-size: 19px;
+}
+
+.alert-feature-card h4 {
+  margin: 2px 0 6px;
+  font-size: 13px;
+  color: #263c4d;
+  font-weight: 650;
+}
+
+.alert-feature-card p {
+  margin: 0;
+  color: #8b98a9;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.alert-footer-note {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: #94a0b0;
+  font-size: 11px;
+  margin-top: 23px;
+}
+
+.alert-footer-note svg {
+  color: #0e8585;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .alert-page {
+    padding: 18px;
+  }
+
+  .alert-feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .alert-coming-soon {
+    padding: 28px 17px;
+  }
+
+  .alert-coming-soon h2 {
+    font-size: 21px;
+  }
+
+  .alert-section-heading {
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .alert-page-header h1 {
+    font-size: 21px;
+  }
+
+  .alert-header-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .alert-feature-card {
+    padding: 15px;
+  }
+
+  .alert-footer-note {
+    align-items: flex-start;
+    text-align: center;
+    line-height: 1.6;
+  }
+}

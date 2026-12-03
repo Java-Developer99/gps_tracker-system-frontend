@@ -214,7 +214,7 @@ function SubDealerEdit() {
              * can be seen before returning to list.
              */
             setTimeout(() => {
-                navigate("/subDealers");
+                navigate("/subDealer");
             }, 700);
 
         } catch (err) {
@@ -241,7 +241,7 @@ function SubDealerEdit() {
     ========================================= */
 
     const handleCancel = () => {
-        navigate("/subdealers");
+        navigate("/subdealer");
     };
 
     /* =========================================

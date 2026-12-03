@@ -137,12 +137,12 @@ const VehicleList = () => {
 
     const handleView = (id) => {
         setOpenMenuId(null);
-        navigate(`/vehicles/${id}`);
+        navigate(`/vehicle/${id}`);
     };
 
     const handleEdit = (id) => {
         setOpenMenuId(null);
-        navigate(`/vehicles/edit/${id}`);
+        navigate(`/vehicle/edit/${id}`);
     };
 
     const formatOdometer = (value) => {
@@ -222,7 +222,7 @@ const VehicleList = () => {
                 {canAddVehicles && (
                     <button
                         className="sf-vehicle-add-button"
-                        onClick={() => navigate("/vehicles/add")}
+                        onClick={() => navigate("/vehicle/add")}
                     >
                         <FiPlus size={17} />
                         Add Vehicle
@@ -314,7 +314,7 @@ const VehicleList = () => {
                                     <th>Vehicle Type</th>
                                     <th>Odometer</th>
                                     <th>Device Mapping</th>
-<th>SIM Mapping</th>
+                                    <th>SIM Mapping</th>
                                     <th>Status</th>
                                     <th>Access</th>
                                     <th></th>
@@ -393,28 +393,26 @@ const VehicleList = () => {
                                             </td>
 
                                             {/* DEVICE MAPPING */}
-<td>
-    <span
-        className={`sf-vehicle-mapping-status ${
-            vehicle.device ? "associated" : "unassociated"
-        }`}
-    >
-        <span className="sf-vehicle-mapping-status-dot"></span>
-        {vehicle.device ? "Associated" : "Unassociated"}
-    </span>
-</td>
+                                            <td>
+                                                <span
+                                                    className={`sf-vehicle-mapping-status ${vehicle.device ? "associated" : "unassociated"
+                                                        }`}
+                                                >
+                                                    <span className="sf-vehicle-mapping-status-dot"></span>
+                                                    {vehicle.device ? "Associated" : "Unassociated"}
+                                                </span>
+                                            </td>
 
-{/* SIM MAPPING */}
-<td>
-    <span
-        className={`sf-vehicle-mapping-status ${
-            vehicle.sim ? "associated" : "unassociated"
-        }`}
-    >
-        <span className="sf-vehicle-mapping-status-dot"></span>
-        {vehicle.sim ? "Associated" : "Unassociated"}
-    </span>
-</td>
+                                            {/* SIM MAPPING */}
+                                            <td>
+                                                <span
+                                                    className={`sf-vehicle-mapping-status ${vehicle.sim ? "associated" : "unassociated"
+                                                        }`}
+                                                >
+                                                    <span className="sf-vehicle-mapping-status-dot"></span>
+                                                    {vehicle.sim ? "Associated" : "Unassociated"}
+                                                </span>
+                                            </td>
 
                                             {/* STATUS */}
                                             <td>

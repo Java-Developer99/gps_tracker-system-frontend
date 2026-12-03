@@ -124,7 +124,7 @@ function SubDealerAdd() {
 
             await addSubDealer(payload);
 
-            navigate("/subdealers");
+            navigate("/subdealer");
         } catch (err) {
             console.error("Error adding SubDealer:", err);
 
@@ -176,7 +176,7 @@ function SubDealerAdd() {
                     <button
                         type="button"
                         className="sf-access-denied-button"
-                        onClick={() => navigate("/subdealers")}
+                        onClick={() => navigate("/subdealer")}
                     >
                         <FiArrowLeft />
                         <span>Back to SubDealers</span>
@@ -200,7 +200,7 @@ function SubDealerAdd() {
                     <button
                         type="button"
                         className="sf-subdealer-add-back-button"
-                        onClick={() => navigate("/subdealers")}
+                        onClick={() => navigate("/subdealer")}
                     >
                         <FiArrowLeft />
                     </button>
@@ -398,7 +398,7 @@ function SubDealerAdd() {
                         <button
                             type="button"
                             className="sf-subdealer-add-cancel-button"
-                            onClick={() => navigate("/subdealers")}
+                            onClick={() => navigate("/subdealer")}
                             disabled={saving}
                         >
                             Cancel

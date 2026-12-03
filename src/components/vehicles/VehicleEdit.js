@@ -210,7 +210,7 @@ const VehicleEdit = () => {
             );
 
             setTimeout(() => {
-                navigate("/vehicles");
+                navigate("/vehicle");
             }, 700);
         } catch (err) {
             console.error(
@@ -639,7 +639,7 @@ const VehicleEdit = () => {
                             type="button"
                             className="sf-vehicle-form-cancel-button"
                             onClick={() =>
-                                navigate("/vehicles")
+                                navigate("/vehicle")
                             }
                             disabled={saving}
                         >

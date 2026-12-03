@@ -82,12 +82,12 @@ function DealerView() {
 
 
     const handleBack = () => {
-        navigate("/dealers");
+        navigate("/dealer");
     };
 
 
     const handleEdit = () => {
-        navigate(`/dealers/edit/${id}`);
+        navigate(`/dealer/edit/${id}`);
     };
 
 

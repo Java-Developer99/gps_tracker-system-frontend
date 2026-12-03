@@ -87,7 +87,7 @@ function SubDealerView() {
 
 
     const handleBack = () => {
-        navigate("/subDealers");
+        navigate("/subDealer");
     };
 
 

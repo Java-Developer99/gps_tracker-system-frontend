@@ -107,7 +107,7 @@ function AddUser() {
     const requesterRole = localStorage.getItem("role") || "";
 
     const handleBack = () => {
-        navigate("/users");
+        navigate("/user");
     };
 
     // Load current user, roles and organization records.
@@ -595,7 +595,7 @@ function AddUser() {
             setSuccess("User created successfully.");
 
             setTimeout(() => {
-                navigate("/users");
+                navigate("/user");
             }, 1000);
 
         } catch (error) {

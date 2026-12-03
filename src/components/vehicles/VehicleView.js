@@ -101,7 +101,7 @@ const VehicleView = () => {
     }, [id, permissionsLoading, canViewVehicles]);
 
     const handleBack = () => {
-        navigate("/vehicles");
+        navigate("/vehicle");
     };
 
     // Refresh vehicle details after mapping changes
@@ -225,7 +225,7 @@ const VehicleView = () => {
     };
 
     const handleEdit = () => {
-        navigate(`/vehicles/edit/${id}`);
+        navigate(`/vehicle/edit/${id}`);
     };
 
     const formatDate = (value) => {

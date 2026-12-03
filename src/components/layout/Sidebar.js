@@ -33,6 +33,17 @@ function Sidebar() {
   const { hasPermission, loading } = usePermission();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  // Admin settings visibility
+  const canViewUserPermissions = hasPermission("UserPermission");
+  const canViewUserTypePermissions = hasPermission("UserTypePermission");
+  const canViewFunctions = hasPermission("Function");
+
+  const showAdmin =
+    !loading &&
+    (canViewUserPermissions ||
+      canViewUserTypePermissions ||
+      canViewFunctions);
+
   const closeMobile = () => {
     setMobileOpen(false);
   };
@@ -139,7 +150,7 @@ function Sidebar() {
                 <>
                   {hasPermission("Dealer") && (
                     <NavLink
-                      to="/dealers"
+                      to="/dealer"
                       onClick={closeMobile}
                       className={({ isActive }) =>
                         `sf-nav-link ${isActive ? "active" : ""}`
@@ -152,7 +163,7 @@ function Sidebar() {
 
                   {hasPermission("SubDealer") && (
                     <NavLink
-                      to="/subDealers"
+                      to="/subDealer"
                       onClick={closeMobile}
                       className={({ isActive }) =>
                         `sf-nav-link ${isActive ? "active" : ""}`
@@ -191,7 +202,7 @@ function Sidebar() {
 
                   {hasPermission("Vehicle") && (
                     <NavLink
-                      to="/vehicles"
+                      to="/vehicle"
                       onClick={closeMobile}
                       className={({ isActive }) =>
                         `sf-nav-link ${isActive ? "active" : ""}`
@@ -280,71 +291,82 @@ function Sidebar() {
 
 
           {/* ADMIN */}
-          <div className="sf-nav-section">
-            <button
-              className="sf-nav-section-toggle"
-              onClick={() => setAdminOpen(!adminOpen)}
-            >
-              <span>ADMIN</span>
-              <FiChevronDown className={adminOpen ? "" : "collapsed"} />
-            </button>
+          {showAdmin && (
+            <div className="sf-nav-section">
+              <button
+                className="sf-nav-section-toggle"
+                onClick={() => setAdminOpen(!adminOpen)}
+              >
+                <span>ADMIN</span>
+                <FiChevronDown className={adminOpen ? "" : "collapsed"} />
+              </button>
 
-            {adminOpen && (
-              <>
-                {/* Settings Dropdown */}
-                <button
-                  className="sf-nav-section-toggle sf-settings-toggle"
-                  onClick={() => setSettingsOpen(!settingsOpen)}
-                >
-                  <span>
-                    <FiSettings />
-                    Settings
-                  </span>
+              {adminOpen && (
+                <>
+                  {/* Settings Dropdown */}
+                  <button
+                    className="sf-nav-section-toggle sf-settings-toggle"
+                    onClick={() => setSettingsOpen(!settingsOpen)}
+                  >
+                    <span>
+                      <FiSettings />
+                      Settings
+                    </span>
 
-                  <FiChevronDown
-                    className={settingsOpen ? "" : "collapsed"}
-                  />
-                </button>
+                    <FiChevronDown
+                      className={settingsOpen ? "" : "collapsed"}
+                    />
+                  </button>
 
-                {/* Settings Submenu */}
-                {settingsOpen && (
-                  <div className="sf-nav-submenu">
-                    <NavLink
-                      to="/user-permissions"
-                      onClick={closeMobile}
-                      className={({ isActive }) =>
-                        `sf-nav-link ${isActive ? "active" : ""}`
-                      }
-                    >
-                      <FiUserCheck />
-                      <span>User Permissions</span>
-                    </NavLink>
-                    <NavLink
-                      to="/userType-permissions"
-                      onClick={closeMobile}
-                      className={({ isActive }) =>
-                        `sf-nav-link ${isActive ? "active" : ""}`
-                      }
-                    >
-                      <FiShield />
-                      <span>UserType Permissions</span>
-                    </NavLink>
-                    <NavLink
-                      to="/function"
-                      onClick={closeMobile}
-                      className={({ isActive }) =>
-                        `sf-nav-link ${isActive ? "active" : ""}`
-                      }
-                    >
-                      <FiCode />
-                      <span>Function</span>
-                    </NavLink>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+                  {/* Settings Submenu */}
+                  {settingsOpen && (
+                    <div className="sf-nav-submenu">
 
+                      {canViewUserPermissions && (
+                        <NavLink
+                          to="/user-permissions"
+                          onClick={closeMobile}
+                          className={({ isActive }) =>
+                            `sf-nav-link ${isActive ? "active" : ""}`
+                          }
+                        >
+                          <FiUserCheck />
+                          <span>User Permissions</span>
+                        </NavLink>
+                      )}
+
+                      {canViewUserTypePermissions && (
+                        <NavLink
+                          to="/userType-permissions"
+                          onClick={closeMobile}
+                          className={({ isActive }) =>
+                            `sf-nav-link ${isActive ? "active" : ""}`
+                          }
+                        >
+                          <FiShield />
+                          <span>UserType Permissions</span>
+                        </NavLink>
+                      )}
+
+                      {canViewFunctions && (
+                        <NavLink
+                          to="/function"
+                          onClick={closeMobile}
+                          className={({ isActive }) =>
+                            `sf-nav-link ${isActive ? "active" : ""}`
+                          }
+                        >
+                          <FiCode />
+                          <span>Function</span>
+                        </NavLink>
+                      )}
+
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
 
           {/* SUPPORT */}
           <div className="sf-nav-section">

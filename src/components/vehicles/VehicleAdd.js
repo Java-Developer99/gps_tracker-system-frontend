@@ -144,7 +144,7 @@ const VehicleAdd = () => {
             setSuccess("Vehicle added successfully.");
 
             setTimeout(() => {
-                navigate("/vehicles");
+                navigate("/vehicle");
             }, 700);
         } catch (err) {
             console.error("Error adding vehicle:", err);
@@ -535,7 +535,7 @@ const VehicleAdd = () => {
                         <button
                             type="button"
                             className="sf-vehicle-form-cancel-button"
-                            onClick={() => navigate("/vehicles")}
+                            onClick={() => navigate("/vehicle")}
                             disabled={saving}
                         >
                             Cancel
