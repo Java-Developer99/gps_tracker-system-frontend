@@ -626,13 +626,7 @@ function PlaybackMap({
   onFinish,
 }) {
 
-  const displayPoints = useMemo(
-    () =>
-      removeDuplicatePoints(
-        points
-      ),
-    [points]
-  );
+  const displayPoints = points;
 
   const completeRoute =
     useMemo(() => {

@@ -1,16 +1,28 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { Link } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import api from "../../services/api";
 import PlaybackMap from "../map/PlaybackMap";
 import "../../css/Playback.css";
+import api from "../../api/axios";
 
 const MAX_RANGE_MS = 24 * 60 * 60 * 1000;
 const SPEEDS = [1, 2, 5, 10, 20, 50];
 
+const getId = (value) => {
+  if (!value) return "";
+  return String(value._id || value);
+};
+
 function formatPlaybackTime(date) {
   if (!date) return "--";
+
   return date.toLocaleString("en-IN", {
     day: "2-digit",
     month: "short",
@@ -31,52 +43,347 @@ function formatDuration(ms) {
 
   if (hours) return `${hours}h ${minutes}m ${seconds}s`;
   if (minutes) return `${minutes}m ${seconds}s`;
+
   return `${seconds}s`;
 }
 
 function Playback() {
-  const [devices, setDevices] = useState([]);
-  const [imei, setImei] = useState("");
+  // Organization dropdown data
+  const [dealers, setDealers] = useState([]);
+  const [subDealers, setSubDealers] = useState([]);
+  const [companies, setCompanies] = useState([]);
+  const [branches, setBranches] = useState([]);
+  const [vehicles, setVehicles] = useState([]);
+
+  // Selected organization IDs
+  const [dealerId, setDealerId] = useState("");
+  const [subDealerId, setSubDealerId] = useState("");
+  const [companyId, setCompanyId] = useState("");
+  const [branchId, setBranchId] = useState("");
+  const [vehicleId, setVehicleId] = useState("");
+
+  // Loading states
+  const [loadingOrganizations, setLoadingOrganizations] = useState(true);
+  const [loadingSubDealers, setLoadingSubDealers] = useState(false);
+  const [loadingCompanies, setLoadingCompanies] = useState(false);
+  const [loadingBranches, setLoadingBranches] = useState(false);
+  const [loadingVehicles, setLoadingVehicles] = useState(false);
+  const [loadingPlayback, setLoadingPlayback] = useState(false);
+
+  // Playback states
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
-
   const [points, setPoints] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(10);
 
-  const [loadingDevices, setLoadingDevices] = useState(false);
-  const [loadingPlayback, setLoadingPlayback] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
 
+  // Resolve selected vehicle and its IMEI automatically.
+  const selectedVehicle = useMemo(
+    () => vehicles.find((vehicle) => getId(vehicle) === vehicleId),
+    [vehicles, vehicleId]
+  );
+
+  const imei = selectedVehicle?.imei || "";
+
+  // Load initial organization scope and available dealers.
   useEffect(() => {
     let mounted = true;
 
-    async function loadDevices() {
-      setLoadingDevices(true);
+    async function loadOrganizations() {
+      setLoadingOrganizations(true);
 
       try {
-        const response = await api.get("/api/device");
-        if (mounted) setDevices(response.data || []);
+        const [meResponse, dealerResponse] = await Promise.all([
+          api.get("/api/organization-filters/me"),
+          api.get("/api/organization-filters/dealers"),
+        ]);
+
+        if (!mounted) return;
+
+        const user = meResponse.data?.data?.user || {};
+        const availableDealers = dealerResponse.data?.data || [];
+
+        setDealers(availableDealers);
+
+        // Preselect organization IDs for users with an existing scope.
+        const organizationType = user.organizationType;
+        const organizationId = getId(user.organizationId);
+
+        setDealerId(
+          getId(user.dealerId) ||
+          (organizationType === "Dealer" ? organizationId : "")
+        );
+
+        setSubDealerId(
+          getId(user.subDealerId) ||
+          (organizationType === "SubDealer" ? organizationId : "")
+        );
+
+        setCompanyId(
+          getId(user.companyId) ||
+          (organizationType === "Company" ? organizationId : "")
+        );
+
+        setBranchId(
+          getId(user.branchId) ||
+          (organizationType === "Branch" ? organizationId : "")
+        );
       } catch (err) {
         if (mounted) {
           setError(
-            "Could not load devices. You can still enter an IMEI manually."
+            err.response?.data?.message ||
+            "Could not load organization filters."
           );
         }
       } finally {
-        if (mounted) setLoadingDevices(false);
+        if (mounted) setLoadingOrganizations(false);
       }
     }
 
-    loadDevices();
+    loadOrganizations();
 
     return () => {
       mounted = false;
     };
   }, []);
 
+  // Load SubDealers when Dealer changes.
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadSubDealers() {
+      if (!dealerId) {
+        setSubDealers([]);
+        return;
+      }
+
+      setLoadingSubDealers(true);
+
+      try {
+        const response = await api.get(
+          "/api/organization-filters/subdealers",
+          { params: { dealerId } }
+        );
+
+        if (mounted) {
+          setSubDealers(response.data?.data || []);
+        }
+      } catch (err) {
+        if (mounted) {
+          setError(
+            err.response?.data?.message || "Could not load SubDealers."
+          );
+        }
+      } finally {
+        if (mounted) setLoadingSubDealers(false);
+      }
+    }
+
+    loadSubDealers();
+
+    return () => {
+      mounted = false;
+    };
+  }, [dealerId]);
+
+  // Load Companies when SubDealer changes.
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadCompanies() {
+      if (!dealerId || !subDealerId) {
+        setCompanies([]);
+        return;
+      }
+
+      setLoadingCompanies(true);
+
+      try {
+        const response = await api.get(
+          "/api/organization-filters/companies",
+          {
+            params: { dealerId, subDealerId },
+          }
+        );
+
+        if (mounted) {
+          setCompanies(response.data?.data || []);
+        }
+      } catch (err) {
+        if (mounted) {
+          setError(
+            err.response?.data?.message || "Could not load Companies."
+          );
+        }
+      } finally {
+        if (mounted) setLoadingCompanies(false);
+      }
+    }
+
+    loadCompanies();
+
+    return () => {
+      mounted = false;
+    };
+  }, [dealerId, subDealerId]);
+
+  // Load Branches when Company changes.
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadBranches() {
+      if (!dealerId || !subDealerId || !companyId) {
+        setBranches([]);
+        return;
+      }
+
+      setLoadingBranches(true);
+
+      try {
+        const response = await api.get(
+          "/api/organization-filters/branches",
+          {
+            params: { dealerId, subDealerId, companyId },
+          }
+        );
+
+        if (mounted) {
+          setBranches(response.data?.data || []);
+        }
+      } catch (err) {
+        if (mounted) {
+          setError(
+            err.response?.data?.message || "Could not load Branches."
+          );
+        }
+      } finally {
+        if (mounted) setLoadingBranches(false);
+      }
+    }
+
+    loadBranches();
+
+    return () => {
+      mounted = false;
+    };
+  }, [dealerId, subDealerId, companyId]);
+
+  // Load eligible Vehicles when Branch changes.
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadVehicles() {
+      if (!branchId) {
+        setVehicles([]);
+        return;
+      }
+
+      setLoadingVehicles(true);
+
+      try {
+        const response = await api.get(
+          "/api/organization-filters/vehicles",
+          {
+            params: {
+              dealerId,
+              subDealerId,
+              companyId,
+              branchId,
+            },
+          }
+        );
+
+        if (mounted) {
+          setVehicles(response.data?.data || []);
+        }
+      } catch (err) {
+        if (mounted) {
+          setError(
+            err.response?.data?.message || "Could not load Vehicles."
+          );
+        }
+      } finally {
+        if (mounted) setLoadingVehicles(false);
+      }
+    }
+
+    loadVehicles();
+
+    return () => {
+      mounted = false;
+    };
+  }, [dealerId, subDealerId, companyId, branchId]);
+
+  const clearPlayback = () => {
+    setPoints([]);
+    setCurrentIndex(0);
+    setIsPlaying(false);
+    setInfo("");
+  };
+
+  // Organization selection handlers
+  const handleDealerChange = (event) => {
+    setDealerId(event.target.value);
+    setSubDealerId("");
+    setCompanyId("");
+    setBranchId("");
+    setVehicleId("");
+
+    setSubDealers([]);
+    setCompanies([]);
+    setBranches([]);
+    setVehicles([]);
+
+    clearPlayback();
+    setError("");
+  };
+
+  const handleSubDealerChange = (event) => {
+    setSubDealerId(event.target.value);
+    setCompanyId("");
+    setBranchId("");
+    setVehicleId("");
+
+    setCompanies([]);
+    setBranches([]);
+    setVehicles([]);
+
+    clearPlayback();
+    setError("");
+  };
+
+  const handleCompanyChange = (event) => {
+    setCompanyId(event.target.value);
+    setBranchId("");
+    setVehicleId("");
+
+    setBranches([]);
+    setVehicles([]);
+
+    clearPlayback();
+    setError("");
+  };
+
+  const handleBranchChange = (event) => {
+    setBranchId(event.target.value);
+    setVehicleId("");
+    setVehicles([]);
+
+    clearPlayback();
+    setError("");
+  };
+
+  const handleVehicleChange = (event) => {
+    setVehicleId(event.target.value);
+    clearPlayback();
+    setError("");
+  };
+
+  // Date range handling
   const maxEndDate = useMemo(
     () => (fromDate ? new Date(fromDate.getTime() + MAX_RANGE_MS) : null),
     [fromDate]
@@ -118,7 +425,6 @@ function Playback() {
     }
 
     if (date > maximum) {
-      // Hard UI guard. The backend also rejects >24 hours.
       setToDate(maximum);
       setError("Playback is limited to a maximum of 24 hours.");
       return;
@@ -127,12 +433,13 @@ function Playback() {
     setToDate(date);
   };
 
+  // Existing GPS history API remains unchanged.
   const fetchPlayback = async () => {
     setError("");
     setInfo("");
 
-    if (!imei.trim()) {
-      setError("Select a device or enter its IMEI.");
+    if (!vehicleId || !imei) {
+      setError("Please select a vehicle with an assigned active device.");
       return;
     }
 
@@ -173,7 +480,9 @@ function Playback() {
       setCurrentIndex(0);
 
       if (!receivedPoints.length) {
-        setInfo("No GPS coordinates were found for this device and time range.");
+        setInfo(
+          "No GPS coordinates were found for this vehicle and time range."
+        );
       } else if (response.data?.truncated) {
         setInfo(
           "The result contains the maximum 20,000 points. The route is still plotted in chronological order."
@@ -238,34 +547,109 @@ function Playback() {
         </div>
 
         <section className="sf-filter-section">
-          <div className="sf-filter-title">History</div>
+          <div className="sf-filter-title">Vehicle Selection</div>
 
           <label className="sf-field">
-            <span>Device / IMEI</span>
+            <span>Dealer</span>
             <select
-              value={imei}
-              onChange={(event) => setImei(event.target.value)}
-              disabled={loadingDevices}
+              value={dealerId}
+              onChange={handleDealerChange}
+              disabled={loadingOrganizations}
             >
               <option value="">
-                {loadingDevices ? "Loading devices..." : "Select device"}
+                {loadingOrganizations ? "Loading..." : "Select Dealer"}
               </option>
-              {devices.map((device) => (
-                <option key={device._id} value={device.imei}>
-                  {device.modelName || "GPS Device"} — {device.imei}
+              {dealers.map((dealer) => (
+                <option key={dealer._id} value={dealer._id}>
+                  {dealer.name}
                 </option>
               ))}
             </select>
           </label>
 
           <label className="sf-field">
-            <span>Or enter IMEI manually</span>
-            <input
-              value={imei}
-              onChange={(event) => setImei(event.target.value)}
-              placeholder="Enter IMEI"
-            />
+            <span>SubDealer</span>
+            <select
+              value={subDealerId}
+              onChange={handleSubDealerChange}
+              disabled={!dealerId || loadingSubDealers}
+            >
+              <option value="">
+                {loadingSubDealers ? "Loading..." : "Select SubDealer"}
+              </option>
+              {subDealers.map((item) => (
+                <option key={item._id} value={item._id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
           </label>
+
+          <label className="sf-field">
+            <span>Company</span>
+            <select
+              value={companyId}
+              onChange={handleCompanyChange}
+              disabled={!subDealerId || loadingCompanies}
+            >
+              <option value="">
+                {loadingCompanies ? "Loading..." : "Select Company"}
+              </option>
+              {companies.map((item) => (
+                <option key={item._id} value={item._id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="sf-field">
+            <span>Branch</span>
+            <select
+              value={branchId}
+              onChange={handleBranchChange}
+              disabled={!companyId || loadingBranches}
+            >
+              <option value="">
+                {loadingBranches ? "Loading..." : "Select Branch"}
+              </option>
+              {branches.map((item) => (
+                <option key={item._id} value={item._id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="sf-field">
+            <span>Vehicle</span>
+            <select
+              value={vehicleId}
+              onChange={handleVehicleChange}
+              disabled={!branchId || loadingVehicles}
+            >
+              <option value="">
+                {loadingVehicles ? "Loading vehicles..." : "Select Vehicle"}
+              </option>
+              {vehicles.map((vehicle) => (
+                <option key={vehicle._id} value={vehicle._id}>
+                  {vehicle.regNo}
+                  {vehicle.make ? ` — ${vehicle.make}` : ""}
+                  {vehicle.model ? ` ${vehicle.model}` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {selectedVehicle && (
+            <div className="sf-info">
+              <strong>Selected Vehicle:</strong> {selectedVehicle.regNo}
+              <br />
+              <strong>Device:</strong> Connected
+            </div>
+          )}
+
+          <div className="sf-filter-title">History Date & Time</div>
 
           <label className="sf-field">
             <span>From</span>
@@ -307,7 +691,7 @@ function Playback() {
           <button
             className="sf-fetch-button"
             onClick={fetchPlayback}
-            disabled={loadingPlayback}
+            disabled={loadingPlayback || !vehicleId || !imei}
           >
             {loadingPlayback ? "Loading GPS history..." : "Load Playback"}
           </button>
@@ -403,8 +787,9 @@ function Playback() {
             <div className="sf-empty-icon">⌖</div>
             <h2>Playback map</h2>
             <p>
-              Select a device and a maximum 24-hour time window, then load the
-              GPS history to draw and replay its route.
+              Select a Dealer, SubDealer, Company, Branch and Vehicle.
+              Then choose a maximum 24-hour time window to load and replay
+              GPS history.
             </p>
           </div>
         )}

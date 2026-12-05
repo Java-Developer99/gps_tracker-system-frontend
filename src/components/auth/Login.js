@@ -30,15 +30,28 @@ function Login() {
         password,
       });
 
-      const { token, role, name, email } = response.data || {};
+      const {
+  token,
+  role,
+  name,
+  email,
+  organizationType,
+  organizationId,
+} = response.data || {};
 
       if (!token) {
         throw new Error("Authentication token was not returned.");
       }
 
       localStorage.setItem("token", token);
-      localStorage.setItem("name", name || "");
-      localStorage.setItem("email", email || "");
+localStorage.setItem("name", name || "");
+localStorage.setItem("email", email || "");
+localStorage.setItem("organizationType", organizationType || "");
+localStorage.setItem("organizationId", organizationId || "");
+
+if (role) {
+  localStorage.setItem("role", role);
+}
 
       if (role) {
         localStorage.setItem("role", role);

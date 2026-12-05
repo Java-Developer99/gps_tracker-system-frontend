@@ -43,6 +43,22 @@ import UserPermission from "../components/permissions/UserPermission";
 import UserTypePermission from "../components/permissions/UserTypePermission";
 import Function from "../components/permissions/Function";
 import Alert from "../components/alert/Alert";
+import { usePermission } from "../context/PermissionContext";
+import LiveFilterPage from "../components/pages/LiveFilterPage";
+
+function PermissionRoute({ functionName, children }) {
+  const { hasPermission, loading } = usePermission();
+
+  if (loading) {
+    return <div>Checking permissions...</div>;
+  }
+
+  if (!hasPermission(functionName)) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+}
 
 function AppRoutes() {
   return (
@@ -56,7 +72,8 @@ function AppRoutes() {
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/report" element={<ReportPage />} />
-          <Route path="/live" element={<MapPage />} />
+          <Route path="/live" element={<LiveFilterPage/>}/>
+          <Route path="live/map" element={<MapPage/>}/>
           <Route path="/playback" element={<Playback />} />
 
           {/* Dealer */}
@@ -108,12 +125,35 @@ function AppRoutes() {
           <Route path="/user/:id" element={<UserView />} />
 
           {/* UserPermissions */}
-          <Route path="/user-permissions" element={<UserPermission />} />
-          <Route path="/userType-permissions" element={<UserTypePermission />} />
-          <Route path="/function" element={<Function/>}/>
+          <Route
+            path="/user-permissions"
+            element={
+              <PermissionRoute functionName="UserPermission">
+                <UserPermission />
+              </PermissionRoute>
+            }
+          />
+
+          <Route
+            path="/userType-permissions"
+            element={
+              <PermissionRoute functionName="UserTypePermission">
+                <UserTypePermission />
+              </PermissionRoute>
+            }
+          />
+
+          <Route
+            path="/function"
+            element={
+              <PermissionRoute functionName="Function">
+                <Function />
+              </PermissionRoute>
+            }
+          />
 
           {/* Alert */}
-          <Route path="/alerts" element={<Alert/>}/>
+          <Route path="/alerts" element={<Alert />} />
 
 
         </Route>
