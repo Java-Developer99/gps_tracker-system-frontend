@@ -733,5 +733,11 @@
   .sf-alert-row time {
     display: none;
   }
+}
 
+.sf-dashboard-actions button:disabled,
+.sf-quick-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
 }

@@ -727,3 +727,72 @@ ul.react-datepicker__time-list {
   color: #ffffff !important;
   font-weight: 600;
 }
+
+
+/* =====================================
+   REPORT DROPDOWN POLISH
+   Preserves original Report UI design
+===================================== */
+
+.gr-input-wrap .gr-select {
+  width: 100%;
+  height: 43px;
+  padding: 0 38px 0 39px;
+
+  border: 1px solid #dce3eb;
+  border-radius: 8px;
+
+  outline: none;
+  background-color: #fff;
+  color: var(--gr-text);
+
+  font-family: inherit;
+  font-size: 12px;
+
+  appearance: none;
+  -webkit-appearance: none;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364778b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 15px;
+
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.gr-input-wrap .gr-select:hover:not(:disabled) {
+  border-color: #b8cbd2;
+}
+
+.gr-input-wrap .gr-select:focus {
+  border-color: var(--gr-accent);
+  box-shadow: 0 0 0 3px rgba(14, 124, 134, 0.09);
+}
+
+.gr-input-wrap .gr-select:disabled {
+  background-color: #f8fafc;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.gr-input-wrap .gr-select option {
+  background: #fff;
+  color: #334155;
+}
+
+/* Keep dropdown icons consistent with date icons */
+
+.gr-input-wrap .gr-input-icon {
+  left: 13px;
+  color: #94a3b8;
+  font-size: 15px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.gr-input-wrap:focus-within .gr-input-icon {
+  color: var(--gr-accent);
+}
