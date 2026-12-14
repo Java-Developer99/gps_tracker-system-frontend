@@ -22,7 +22,7 @@ function AddDealer() {
         hasPermission,
         loading: permissionsLoading
     } = usePermission();
-    
+
     const canAddDealer =
         !permissionsLoading && hasPermission("Dealer", "canAdd");
 
@@ -30,6 +30,7 @@ function AddDealer() {
         name: "",
         contactNo: "",
         email: "",
+        gstNo: "",
         address: "",
     });
 
@@ -74,6 +75,16 @@ function AddDealer() {
             return;
         }
 
+        const gstNo = formData.gstNo.trim().toUpperCase();
+
+        if (
+            gstNo &&
+            !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstNo)
+        ) {
+            setError("Please enter a valid 15-character GST number.");
+            return;
+        }
+
         if (!formData.address.trim()) {
             setError("Address is required.");
             return;
@@ -87,6 +98,7 @@ function AddDealer() {
                 name: formData.name.trim(),
                 contactNo: formData.contactNo.trim(),
                 email: formData.email.trim(),
+                gstNo: gstNo || undefined,
                 address: formData.address.trim(),
             };
 
@@ -126,30 +138,30 @@ function AddDealer() {
             </div>
         );
     }
-    
+
     if (!canAddDealer) {
         return (
             <div className="sf-access-denied-page">
                 <div className="sf-access-denied-card">
-    
+
                     <div className="sf-access-denied-icon">
                         <FiShield />
                     </div>
-    
+
                     <span className="sf-access-denied-label">
                         ACCESS RESTRICTED
                     </span>
-    
+
                     <h2>Access Denied</h2>
-    
+
                     <p>
                         You don't have permission to create a new dealer.
                         Please contact your administrator if you believe
                         you should have access to this feature.
                     </p>
-    
+
                     <div className="sf-access-denied-divider"></div>
-    
+
                     <button
                         type="button"
                         className="sf-access-denied-button"
@@ -158,11 +170,11 @@ function AddDealer() {
                         <FiArrowLeft />
                         <span>Back to Dealers</span>
                     </button>
-    
+
                     <span className="sf-access-denied-footer">
                         SyncFleet · Access Control
                     </span>
-    
+
                 </div>
             </div>
         );
@@ -326,6 +338,37 @@ function AddDealer() {
 
                             </div>
 
+                        </div>
+
+                        {/* GST Number */}
+
+                        <div className="sf-add-dealer-field">
+                            <label htmlFor="gstNo">
+                                GST Number
+                                <span className="optional-label"> (Optional)</span>
+                            </label>
+
+                            <div className="sf-add-dealer-input-wrapper">
+                                <FiShield />
+
+                                <input
+                                    id="gstNo"
+                                    name="gstNo"
+                                    type="text"
+                                    placeholder="Enter 15-character GST number"
+                                    value={formData.gstNo}
+                                    onChange={(e) =>
+                                        handleChange({
+                                            target: {
+                                                name: "gstNo",
+                                                value: e.target.value.toUpperCase(),
+                                            },
+                                        })
+                                    }
+                                    maxLength={15}
+                                    disabled={loading}
+                                />
+                            </div>
                         </div>
 
 

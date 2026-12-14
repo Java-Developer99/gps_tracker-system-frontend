@@ -513,3 +513,9 @@
         width: 100%;
     }
 }
+
+.optional-label {
+    color: #8993a4;
+    font-size: 12px;
+    font-weight: 400;
+}

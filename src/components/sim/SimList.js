@@ -162,7 +162,7 @@ const SimList = () => {
                     <button
                         type="button"
                         className="sf-sim-add-button"
-                        onClick={() => navigate("/sim/add")}
+                        onClick={() => navigate("/sims/add")}
                     >
                         <FiPlus />
                         <span>Add SIM</span>

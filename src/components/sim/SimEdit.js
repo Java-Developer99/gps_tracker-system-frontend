@@ -94,7 +94,7 @@ const SimEdit = () => {
     }, [id, permissionsLoading, canEditSims]);
 
     const handleBack = () => {
-        navigate("/sim");
+        navigate("/sims");
     };
 
     const handleChange = (e) => {

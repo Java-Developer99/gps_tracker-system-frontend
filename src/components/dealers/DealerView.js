@@ -10,6 +10,7 @@ import {
     FiClock,
     FiUsers,
     FiTruck,
+    FiShield,
 } from "react-icons/fi";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -372,6 +373,28 @@ function DealerView() {
 
                                 <strong>
                                     {dealer.contactNo || "—"}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        {/* GST NUMBER */}
+
+                        <div className="sf-dealer-view-detail">
+
+                            <div className="sf-dealer-view-detail-icon">
+                                <FiShield />
+                            </div>
+
+                            <div>
+
+                                <span>
+                                    GST Number
+                                </span>
+
+                                <strong>
+                                    {dealer.gstNo || "Not Provided"}
                                 </strong>
 
                             </div>

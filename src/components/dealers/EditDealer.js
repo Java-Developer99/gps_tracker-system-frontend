@@ -28,7 +28,7 @@ function EditDealer() {
         hasPermission,
         loading: permissionsLoading
     } = usePermission();
-    
+
     const canEditDealer =
         !permissionsLoading && hasPermission("Dealer", "canEdit");
 
@@ -36,6 +36,7 @@ function EditDealer() {
         name: "",
         contactNo: "",
         email: "",
+        gstNo: "",
         address: "",
     });
 
@@ -72,6 +73,7 @@ function EditDealer() {
                     name: data?.name || "",
                     contactNo: data?.contactNo || "",
                     email: data?.email || "",
+                    gstNo: data?.gstNo || "",
                     address: data?.address || "",
                 });
 
@@ -247,30 +249,30 @@ function EditDealer() {
             </div>
         );
     }
-    
+
     if (!canEditDealer) {
         return (
             <div className="sf-access-denied-page">
                 <div className="sf-access-denied-card">
-    
+
                     <div className="sf-access-denied-icon">
                         <FiShield />
                     </div>
-    
+
                     <span className="sf-access-denied-label">
                         ACCESS RESTRICTED
                     </span>
-    
+
                     <h2>Access Denied</h2>
-    
+
                     <p>
                         You don't have permission to edit dealer information.
                         Please contact your administrator if you believe
                         you should have access to this feature.
                     </p>
-    
+
                     <div className="sf-access-denied-divider"></div>
-    
+
                     <button
                         type="button"
                         className="sf-access-denied-button"
@@ -279,11 +281,11 @@ function EditDealer() {
                         <FiArrowLeft />
                         <span>Back to Dealers</span>
                     </button>
-    
+
                     <span className="sf-access-denied-footer">
                         SyncFleet · Access Control
                     </span>
-    
+
                 </div>
             </div>
         );
@@ -322,58 +324,58 @@ function EditDealer() {
     */
 
     if (error && !formData.name && !formData.email) {
-    return (
-        <div className="sf-access-denied-page">
-            <div className="sf-access-denied-card">
+        return (
+            <div className="sf-access-denied-page">
+                <div className="sf-access-denied-card">
 
-                <div className="sf-load-error-icon">
-                    <FiAlertCircle />
+                    <div className="sf-load-error-icon">
+                        <FiAlertCircle />
+                    </div>
+
+                    <span className="sf-load-error-label">
+                        SOMETHING WENT WRONG
+                    </span>
+
+                    <h2>Unable to Load Dealer</h2>
+
+                    <p>
+                        We couldn't retrieve the dealer information.
+                        Please check your connection or try again.
+                    </p>
+
+                    <div className="sf-load-error-message">
+                        <strong>Error details</strong>
+                        <span>{error}</span>
+                    </div>
+
+                    <div className="sf-access-denied-divider"></div>
+
+                    <button
+                        type="button"
+                        className="sf-load-error-retry-button"
+                        onClick={() => window.location.reload()}
+                    >
+                        <FiRefreshCw />
+                        <span>Try Again</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        className="sf-load-error-back-button"
+                        onClick={handleCancel}
+                    >
+                        <FiArrowLeft />
+                        <span>Back to Dealer</span>
+                    </button>
+
+                    <span className="sf-access-denied-footer">
+                        SyncFleet · Dealer Management
+                    </span>
+
                 </div>
-
-                <span className="sf-load-error-label">
-                    SOMETHING WENT WRONG
-                </span>
-
-                <h2>Unable to Load Dealer</h2>
-
-                <p>
-                    We couldn't retrieve the dealer information.
-                    Please check your connection or try again.
-                </p>
-
-                <div className="sf-load-error-message">
-                    <strong>Error details</strong>
-                    <span>{error}</span>
-                </div>
-
-                <div className="sf-access-denied-divider"></div>
-
-                <button
-                    type="button"
-                    className="sf-load-error-retry-button"
-                    onClick={() => window.location.reload()}
-                >
-                    <FiRefreshCw />
-                    <span>Try Again</span>
-                </button>
-
-                <button
-                    type="button"
-                    className="sf-load-error-back-button"
-                    onClick={handleCancel}
-                >
-                    <FiArrowLeft />
-                    <span>Back to Dealer</span>
-                </button>
-
-                <span className="sf-access-denied-footer">
-                    SyncFleet · Dealer Management
-                </span>
-
             </div>
-        </div>
-    );
-}
+        );
+    }
 
 
     /*
@@ -558,6 +560,32 @@ function EditDealer() {
                                     placeholder="Enter email address"
                                     value={formData.email}
                                     onChange={handleChange}
+                                    disabled={saving}
+                                />
+
+                            </div>
+
+                        </div>
+
+                        {/* GST NUMBER - READ ONLY */}
+
+                        <div className="sf-add-dealer-field">
+
+                            <label htmlFor="gstNo">
+                                GST Number
+                                <span className="optional-label"> (Read Only)</span>
+                            </label>
+
+                            <div className="sf-add-dealer-input-wrapper">
+
+                                <FiShield />
+
+                                <input
+                                    id="gstNo"
+                                    name="gstNo"
+                                    type="text"
+                                    value={formData.gstNo || "Not Provided"}
+                                    readOnly
                                     disabled={saving}
                                 />
 

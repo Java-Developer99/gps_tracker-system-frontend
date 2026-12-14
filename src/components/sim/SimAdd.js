@@ -63,7 +63,7 @@ const SimAdd = () => {
     };
 
     const handleBack = () => {
-        navigate("/sim");
+        navigate("/sims");
     };
 
     const handleSubmit = async (e) => {

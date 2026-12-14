@@ -459,6 +459,28 @@ function SubDealerView() {
 
                         </div>
 
+                        {/* GST NUMBER */}
+
+                        <div className="sf-subdealer-view-detail">
+
+                            <div className="sf-subdealer-view-detail-icon">
+                                <FiShield />
+                            </div>
+
+                            <div>
+
+                                <span>
+                                    GST Number
+                                </span>
+
+                                <strong>
+                                    {subDealer.gstNo || "—"}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
 
                         {/* Address */}
 

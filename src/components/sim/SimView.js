@@ -93,7 +93,7 @@ const SimView = () => {
     };
 
     const handleBack = () => {
-        navigate("/sim");
+        navigate("/sims");
     };
 
     const normalizedStatus =
@@ -216,7 +216,7 @@ const SimView = () => {
                         type="button"
                         className="sf-sim-view-edit-button"
                         onClick={() =>
-                            navigate(`/sim/edit/${id}`)
+                            navigate(`/sims/edit/${id}`)
                         }
                     >
                         <FiEdit2 />

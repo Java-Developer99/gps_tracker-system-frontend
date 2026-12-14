@@ -545,3 +545,15 @@
         font-size: 24px;
     }
 }
+
+.optional-label {
+    color: #8993a4;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.sf-add-dealer-field input[readonly] {
+    cursor: not-allowed;
+    background-color: #f3f5f8;
+    color: #64748b;
+}

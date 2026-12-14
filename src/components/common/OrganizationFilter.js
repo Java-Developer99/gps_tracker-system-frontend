@@ -10,6 +10,7 @@ import "../../css/OrganizationFilter.css";
 function OrganizationFilter({
     onApply,
     buttonLabel = "Live View",
+    mode = "vehicles"
 }) {
     const [organizations, setOrganizations] = useState({
         dealers: [],
@@ -247,6 +248,18 @@ function OrganizationFilter({
             return;
         }
 
+        // Dashboard does not require individual vehicle selection.
+        if (mode === "dashboard") {
+            onApply({
+                dealerId,
+                subDealerId,
+                companyId,
+                branchId,
+            });
+            return;
+        }
+
+        // Existing behavior for Live, Playback and Report.
         if (selectedVehicleIds.length === 0) {
             setError("Please select at least one eligible vehicle.");
             return;
@@ -370,7 +383,7 @@ function OrganizationFilter({
                 </div>
 
                 {/* Vehicles section */}
-                {(dealerId || subDealerId || companyId || branchId) && (
+                {mode !== "dashboard" && (dealerId || subDealerId || companyId || branchId) && (
                     <div className="organization-filter-vehicles">
 
                         <div className="organization-filter-vehicle-heading">
@@ -456,14 +469,18 @@ function OrganizationFilter({
                     className="organization-filter-submit"
                     onClick={handleApply}
                     disabled={
-                        vehicleLoading ||
-                        vehicles.length === 0 ||
-                        selectedVehicleIds.length === 0
+                        mode === "dashboard"
+                            ? loading
+                            : vehicleLoading ||
+                            vehicles.length === 0 ||
+                            selectedVehicleIds.length === 0
                     }
                 >
-                    {vehicleLoading
-                        ? "Loading vehicles..."
-                        : buttonLabel}
+                    {mode === "dashboard"
+                        ? buttonLabel
+                        : vehicleLoading
+                            ? "Loading vehicles..."
+                            : buttonLabel}
                 </button>
 
             </div>

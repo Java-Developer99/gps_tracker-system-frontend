@@ -27,6 +27,7 @@ import { useEffect, useState } from "react";
 import api from "../../api/axios";
 import "../../css/Dashboard.css";
 import { usePermission } from "../../context/PermissionContext";
+import DashboardOrganizationFilter from "../common/DashboardOrganizationFilter";
 
 function StatCard({ title, value, icon: Icon, type }) {
   return (
@@ -221,6 +222,7 @@ function Dashboard() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [appliedFilters, setAppliedFilters] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -230,7 +232,9 @@ function Dashboard() {
         setLoading(true);
         setError("");
 
-        const response = await api.get("/api/dashboard/summary");
+        const response = await api.get("/api/dashboard/summary", {
+          params: appliedFilters || {},
+        });
 
         if (isMounted && response.data.success) {
           setDashboardData(response.data.data);
@@ -256,7 +260,7 @@ function Dashboard() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [appliedFilters]);
 
   const stats = {
     vehicles: dashboardData.stats.total,
@@ -318,6 +322,12 @@ function Dashboard() {
           {error}
         </div>
       )}
+
+      <section>
+        <DashboardOrganizationFilter
+          onApply={setAppliedFilters}
+        />
+      </section>
 
       {/* STAT CARDS */}
 

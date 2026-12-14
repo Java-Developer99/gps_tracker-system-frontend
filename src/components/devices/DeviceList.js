@@ -245,6 +245,7 @@ function DeviceList() {
                                     <th>Manufacturer</th>
                                     <th>Port</th>
                                     <th>Dual SIM</th>
+                                    <th>AIS140</th>
                                     <th>Status</th>
                                     <th>Actions</th>
                                 </tr>
@@ -285,6 +286,9 @@ function DeviceList() {
 
                                         <td>
                                             {device.dualSim ? "Yes" : "No"}
+                                        </td>
+                                        <td>
+                                            {device.ais140 ? "Yes" : "No"}
                                         </td>
 
                                         <td>

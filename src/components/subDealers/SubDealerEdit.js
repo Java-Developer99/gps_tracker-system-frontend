@@ -40,6 +40,7 @@ function SubDealerEdit() {
         name: "",
         contactNo: "",
         email: "",
+        gstNo: "",
         address: "",
     });
 
@@ -89,6 +90,7 @@ function SubDealerEdit() {
                     name: subDealerData?.name || "",
                     contactNo: subDealerData?.contactNo || "",
                     email: subDealerData?.email || "",
+                    gstNo: subDealerData?.gstNo || "",
                     address: subDealerData?.address || "",
                 });
 
@@ -582,6 +584,32 @@ function SubDealerEdit() {
                                 value={formData.email}
                                 onChange={handleChange}
                                 placeholder="Enter email address"
+                                disabled={saving}
+                            />
+
+                        </div>
+
+                    </div>
+
+                    {/* GST NUMBER - READ ONLY */}
+
+                    <div className="sf-subdealer-edit-field">
+
+                        <label htmlFor="gstNo">
+                            GST Number
+                            <span className="optional-label"> (Read Only)</span>
+                        </label>
+
+                        <div className="sf-subdealer-edit-input-wrapper">
+
+                            <FiShield />
+
+                            <input
+                                id="gstNo"
+                                type="text"
+                                name="gstNo"
+                                value={formData.gstNo || "Not Provided"}
+                                readOnly
                                 disabled={saving}
                             />
 

@@ -34,6 +34,7 @@ function SubDealerAdd() {
         name: "",
         contactNo: "",
         email: "",
+        gstNo: "",
         address: "",
     });
 
@@ -106,6 +107,16 @@ function SubDealerAdd() {
             return;
         }
 
+        const gstNo = formData.gstNo.trim().toUpperCase();
+
+        if (
+            gstNo &&
+            !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstNo)
+        ) {
+            setError("Please enter a valid 15-character GST number.");
+            return;
+        }
+
         if (!formData.address.trim()) {
             setError("Address is required.");
             return;
@@ -119,6 +130,7 @@ function SubDealerAdd() {
                 name: formData.name.trim(),
                 contactNo: formData.contactNo.trim(),
                 email: formData.email.trim(),
+                gstNo: gstNo || undefined,
                 address: formData.address.trim(),
             };
 
@@ -356,6 +368,33 @@ function SubDealerAdd() {
                                     placeholder="Enter email address"
                                     value={formData.email}
                                     onChange={handleChange}
+                                    disabled={saving}
+                                />
+
+                            </div>
+
+                        </div>
+
+                        {/* GST NUMBER */}
+                        <div className="sf-subdealer-add-field">
+
+                            <label htmlFor="gstNo">
+                                GST Number <span className="optional-label">(Optional)</span>
+                            </label>
+
+                            <div className="sf-subdealer-add-input-wrapper">
+
+                                <FiShield />
+
+                                <input
+                                    id="gstNo"
+                                    type="text"
+                                    name="gstNo"
+                                    placeholder="Enter 15-character GST number"
+                                    value={formData.gstNo}
+                                    onChange={handleChange}
+                                    maxLength={15}
+                                    autoCapitalize="characters"
                                     disabled={saving}
                                 />
 
