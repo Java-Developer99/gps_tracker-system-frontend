@@ -462,10 +462,28 @@ function ReportPage() {
   const exportToExcel = () => {
     if (!data.length) return;
 
-    const ws = XLSX.utils.json_to_sheet(data);
+    const excelData = data.map((row) => ({
+      ...row,
+
+      gpsDateTime: row.gpsDateTime
+        ? new Date(row.gpsDateTime).toLocaleString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour12: true
+        })
+        : "",
+
+      serverReceivedAt: row.serverReceivedAt
+        ? new Date(row.serverReceivedAt).toLocaleString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour12: true
+        })
+        : ""
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(excelData);
     const wb = XLSX.utils.book_new();
 
-    XLSX.utils.book_append_sheet(wb, ws, "Report");
+    XLSX.utils.book_append_sheet(wb, worksheet, "Report");
 
     XLSX.writeFile(
       wb,
@@ -885,32 +903,30 @@ function ReportPage() {
                     <th>Latitude</th>
                     <th>Longitude</th>
                     <th>Speed</th>
-                    <th>Created At</th>
+                    <th>GPS Date & Time</th>
+                    <th>Server Received At</th>
+                    <th>Address</th>
                   </tr>
                 </thead>
 
                 <tbody>
                   {data.map((row, index) => (
                     <tr key={row._id || index}>
-                      <td className="gr-imei-cell">
-                        {row.imei}
-                      </td>
-
+                      <td className="gr-imei-cell">{row.imei}</td>
                       <td>{row.latitude}</td>
-
                       <td>{row.longitude}</td>
-
+                      <td className="gr-speed">{row.speed}</td>
                       <td>
-                        <span className="gr-speed">
-                          {row.speed ?? 0} km/h
-                        </span>
-                      </td>
-
-                      <td>
-                        {row.createdAt
-                          ? new Date(row.createdAt).toLocaleString()
+                        {row.gpsDateTime
+                          ? new Date(row.gpsDateTime).toLocaleString("en-IN")
                           : "—"}
                       </td>
+                      <td>
+                        {row.serverReceivedAt
+                          ? new Date(row.serverReceivedAt).toLocaleString("en-IN")
+                          : "—"}
+                      </td>
+                      <td>{row.address || "Address unavailable"}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -549,3 +549,125 @@
     border-radius: 50%;
     background: currentColor;
 }
+
+/* ORGANIZATION FILTERS */
+
+.sf-vehicle-organization-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.sf-vehicle-filter-group {
+    min-width: 0;
+}
+
+.sf-vehicle-filter-group label {
+    display: block;
+    margin-bottom: 7px;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.sf-vehicle-filter-group select {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid #dbe3ed;
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: #334155;
+    font-size: 13px;
+}
+
+.sf-vehicle-filter-group select:focus {
+    border-color: #93c5fd;
+}
+
+.sf-vehicle-filter-group select:disabled {
+    background: #f8fafc;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .sf-vehicle-organization-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .sf-vehicle-organization-filters {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ORGANIZATION FILTER ACTIONS */
+
+.sf-vehicle-filter-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.sf-vehicle-apply-button,
+.sf-vehicle-reset-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.sf-vehicle-apply-button {
+    color: #fff;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+}
+
+.sf-vehicle-apply-button:hover {
+    background: #1d4ed8;
+}
+
+.sf-vehicle-reset-button {
+    color: #475569;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+}
+
+.sf-vehicle-reset-button:hover {
+    background: #f1f5f9;
+}
+
+.sf-vehicle-apply-button:disabled,
+.sf-vehicle-reset-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .sf-vehicle-filter-actions {
+        justify-content: stretch;
+    }
+
+    .sf-vehicle-filter-actions button {
+        flex: 1;
+    }
+}

@@ -9,11 +9,19 @@ import {
     FiTruck,
     FiLock,
     FiUnlock,
+    FiFilter,
+    FiRotateCcw,
 } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import { usePermission } from "../../context/PermissionContext";
 import { getVehicles } from "../../services/vehicleService";
 import "../../css/VehicleList.css";
+import { getMyOrganizationFilters } from "../../services/organizationFilterApi";
+import {
+    getVehicleOrganizationFilter,
+    saveVehicleOrganizationFilter,
+    getOrganizationId,
+} from "../common/VehicleOrganizationFilter";
 
 const VehicleList = () => {
     const navigate = useNavigate();
@@ -35,6 +43,23 @@ const VehicleList = () => {
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState("");
+
+    const [organizations, setOrganizations] = useState({
+        dealers: [],
+        subDealers: [],
+        companies: [],
+        branches: [],
+    });
+
+    const [draftOrganizationFilter, setDraftOrganizationFilter] = useState(
+        getVehicleOrganizationFilter
+    );
+
+    const [appliedOrganizationFilter, setAppliedOrganizationFilter] = useState(
+        getVehicleOrganizationFilter
+    );
+
+    const [loadingOrganizations, setLoadingOrganizations] = useState(true);
 
     const fetchVehicles = useCallback(async (isRefresh = false) => {
         try {
@@ -106,10 +131,123 @@ const VehicleList = () => {
         }
     }, [permissionsLoading, canViewVehicles, fetchVehicles]);
 
+    useEffect(() => {
+        const fetchOrganizations = async () => {
+            try {
+                setLoadingOrganizations(true);
+
+                const result = await getMyOrganizationFilters();
+
+                const data = result?.organizations || {};
+
+                setOrganizations({
+                    dealers: Array.isArray(data.dealers) ? data.dealers : [],
+                    subDealers: Array.isArray(data.subDealers) ? data.subDealers : [],
+                    companies: Array.isArray(data.companies) ? data.companies : [],
+                    branches: Array.isArray(data.branches) ? data.branches : [],
+                });
+            } catch (err) {
+                console.error("Error fetching organization filters:", err);
+                setError(
+                    err?.response?.data?.message ||
+                    "Unable to load organization filters."
+                );
+            } finally {
+                setLoadingOrganizations(false);
+            }
+        };
+
+        if (!permissionsLoading && canViewVehicles) {
+            fetchOrganizations();
+        }
+    }, [permissionsLoading, canViewVehicles]);
+
+    const filteredSubDealers = useMemo(() => {
+        if (!draftOrganizationFilter.dealerId) return [];
+
+        return organizations.subDealers.filter(
+            (item) =>
+                getOrganizationId(item.dealerId) ===
+                draftOrganizationFilter.dealerId
+        );
+    }, [organizations.subDealers, draftOrganizationFilter.dealerId]);
+
+
+    const filteredCompanies = useMemo(() => {
+        if (!draftOrganizationFilter.subDealerId) return [];
+
+        return organizations.companies.filter(
+            (item) =>
+                getOrganizationId(item.subDealerId) ===
+                draftOrganizationFilter.subDealerId
+        );
+    }, [organizations.companies, draftOrganizationFilter.subDealerId]);
+
+
+    const filteredBranches = useMemo(() => {
+        if (!draftOrganizationFilter.companyId) return [];
+
+        return organizations.branches.filter(
+            (item) =>
+                getOrganizationId(item.companyId) ===
+                draftOrganizationFilter.companyId
+        );
+    }, [organizations.branches, draftOrganizationFilter.companyId]);
+
     const filteredVehicles = useMemo(() => {
         const search = searchTerm.trim().toLowerCase();
 
+        const hasOrganizationFilter = Object.values(
+            appliedOrganizationFilter
+        ).some(Boolean);
+
+        const allowedBranchIds = organizations.branches
+            .filter((branch) => {
+                const company = organizations.companies.find(
+                    (item) =>
+                        getOrganizationId(item._id) ===
+                        getOrganizationId(branch.companyId)
+                );
+
+                const subDealer = organizations.subDealers.find(
+                    (item) =>
+                        getOrganizationId(item._id) ===
+                        getOrganizationId(company?.subDealerId)
+                );
+
+                const branchDealerId = getOrganizationId(subDealer?.dealerId);
+                const branchSubDealerId = getOrganizationId(company?.subDealerId);
+                const branchCompanyId = getOrganizationId(branch.companyId);
+
+                if (
+                    appliedOrganizationFilter.dealerId &&
+                    branchDealerId !== appliedOrganizationFilter.dealerId
+                ) return false;
+
+                if (
+                    appliedOrganizationFilter.subDealerId &&
+                    branchSubDealerId !== appliedOrganizationFilter.subDealerId
+                ) return false;
+
+                if (
+                    appliedOrganizationFilter.companyId &&
+                    branchCompanyId !== appliedOrganizationFilter.companyId
+                ) return false;
+
+                if (
+                    appliedOrganizationFilter.branchId &&
+                    getOrganizationId(branch._id) !== appliedOrganizationFilter.branchId
+                ) return false;
+
+                return true;
+            })
+            .map((branch) => getOrganizationId(branch._id));
+
         return vehicles.filter((vehicle) => {
+            const matchesOrganization =
+                !hasOrganizationFilter ||
+                allowedBranchIds.includes(getOrganizationId(vehicle.branchId));
+
             const matchesSearch =
                 !search ||
                 vehicle.regNo.toLowerCase().includes(search) ||
@@ -123,9 +261,65 @@ const VehicleList = () => {
                 (statusFilter === "active" && vehicle.active) ||
                 (statusFilter === "inactive" && !vehicle.active);
 
-            return matchesSearch && matchesStatus;
+            return matchesOrganization && matchesSearch && matchesStatus;
         });
-    }, [vehicles, searchTerm, statusFilter]);
+    }, [
+        vehicles,
+        searchTerm,
+        statusFilter,
+        appliedOrganizationFilter,
+        organizations.branches,
+        organizations.companies,
+        organizations.subDealers,
+    ]);
+
+    const handleOrganizationChange = (name, value) => {
+        setDraftOrganizationFilter((prev) => {
+            const next = {
+                ...prev,
+                [name]: value,
+            };
+
+            if (name === "dealerId") {
+                next.subDealerId = "";
+                next.companyId = "";
+                next.branchId = "";
+            }
+
+            if (name === "subDealerId") {
+                next.companyId = "";
+                next.branchId = "";
+            }
+
+            if (name === "companyId") {
+                next.branchId = "";
+            }
+
+            return next;
+        });
+    };
+
+    const handleApplyFilters = () => {
+        setAppliedOrganizationFilter({
+            ...draftOrganizationFilter,
+        });
+
+        saveVehicleOrganizationFilter(draftOrganizationFilter);
+    };
+
+    const handleResetFilters = () => {
+        const emptyFilter = {
+            dealerId: "",
+            subDealerId: "",
+            companyId: "",
+            branchId: "",
+        };
+
+        setDraftOrganizationFilter(emptyFilter);
+        setAppliedOrganizationFilter(emptyFilter);
+
+        saveVehicleOrganizationFilter(emptyFilter);
+    };
 
     const handleRefresh = async () => {
         setSearchTerm("");
@@ -236,6 +430,103 @@ const VehicleList = () => {
                     {error}
                 </div>
             )}
+
+            {/* ORGANIZATION FILTERS */}
+            <div className="sf-vehicle-organization-filters">
+                <div className="sf-vehicle-filter-group">
+                    <label>Dealer</label>
+                    <select
+                        value={draftOrganizationFilter.dealerId}
+                        onChange={(e) =>
+                            handleOrganizationChange("dealerId", e.target.value)
+                        }
+                        disabled={loadingOrganizations}
+                    >
+                        <option value="">All Dealers</option>
+                        {organizations.dealers.map((dealer) => (
+                            <option key={dealer._id} value={dealer._id}>
+                                {dealer.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div className="sf-vehicle-filter-group">
+                    <label>SubDealer</label>
+                    <select
+                        value={draftOrganizationFilter.subDealerId}
+                        onChange={(e) =>
+                            handleOrganizationChange("subDealerId", e.target.value)
+                        }
+                        disabled={!draftOrganizationFilter.dealerId || loadingOrganizations}
+                    >
+                        <option value="">All SubDealers</option>
+                        {filteredSubDealers.map((item) => (
+                            <option key={item._id} value={item._id}>
+                                {item.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div className="sf-vehicle-filter-group">
+                    <label>Company</label>
+                    <select
+                        value={draftOrganizationFilter.companyId}
+                        onChange={(e) =>
+                            handleOrganizationChange("companyId", e.target.value)
+                        }
+                        disabled={!draftOrganizationFilter.subDealerId || loadingOrganizations}
+                    >
+                        <option value="">All Companies</option>
+                        {filteredCompanies.map((item) => (
+                            <option key={item._id} value={item._id}>
+                                {item.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div className="sf-vehicle-filter-group">
+                    <label>Branch</label>
+                    <select
+                        value={draftOrganizationFilter.branchId}
+                        onChange={(e) =>
+                            handleOrganizationChange("branchId", e.target.value)
+                        }
+                        disabled={!draftOrganizationFilter.companyId || loadingOrganizations}
+                    >
+                        <option value="">All Branches</option>
+                        {filteredBranches.map((item) => (
+                            <option key={item._id} value={item._id}>
+                                {item.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div className="sf-vehicle-filter-actions">
+                    <button
+                        type="button"
+                        className="sf-vehicle-apply-button"
+                        onClick={handleApplyFilters}
+                        disabled={loadingOrganizations}
+                    >
+                        <FiFilter size={15} />
+                        Apply Filters
+                    </button>
+
+                    <button
+                        type="button"
+                        className="sf-vehicle-reset-button"
+                        onClick={handleResetFilters}
+                        disabled={loadingOrganizations}
+                    >
+                        <FiRotateCcw size={15} />
+                        Reset
+                    </button>
+                </div>
+            </div>
 
             {/* TOOLBAR */}
             <div className="sf-vehicle-toolbar">

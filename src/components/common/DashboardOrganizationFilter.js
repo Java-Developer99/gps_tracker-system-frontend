@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   FiFilter,
@@ -11,7 +12,9 @@ import {
 import {
   getMyOrganizationFilters,
 } from "../../services/organizationFilterApi";
+
 import "../../css/Dashboard.css";
+
 function DashboardOrganizationFilter({ onApply }) {
   const [user, setUser] = useState(null);
 
@@ -30,9 +33,9 @@ function DashboardOrganizationFilter({ onApply }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Load organizations available to the logged-in user.
+  // Load organizations available to the authenticated user.
   useEffect(() => {
-    let mounted = true;
+    let cancelled = false;
 
     const loadOrganizations = async () => {
       try {
@@ -41,9 +44,10 @@ function DashboardOrganizationFilter({ onApply }) {
 
         const result = await getMyOrganizationFilters();
 
-        if (!mounted) return;
+        if (cancelled) return;
 
         setUser(result.user);
+
         setOrganizations({
           dealers: result.organizations?.dealers || [],
           subDealers: result.organizations?.subDealers || [],
@@ -56,31 +60,35 @@ function DashboardOrganizationFilter({ onApply }) {
         setSubDealerId(result.user?.subDealerId || "");
         setCompanyId(result.user?.companyId || "");
         setBranchId(result.user?.branchId || "");
-      } catch (err) {
-        console.error("Dashboard organization filter error:", err);
 
-        if (mounted) {
+      } catch (err) {
+        if (!cancelled) {
+          console.error("Dashboard organization filter error:", err);
+
           setError(
             err.response?.data?.message ||
             "Unable to load organization filters."
           );
         }
       } finally {
-        if (mounted) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     loadOrganizations();
 
     return () => {
-      mounted = false;
+      cancelled = true;
     };
   }, []);
 
+  // Role-based access.
   const role = user?.organizationType || user?.role || "";
 
   const isWebMaster =
-    role.toLowerCase() === "webmaster";
+    String(role).toLowerCase() === "webmaster";
 
   const roleRank = {
     Dealer: 0,
@@ -95,46 +103,67 @@ function DashboardOrganizationFilter({ onApply }) {
     return !isWebMaster && userRank >= level;
   };
 
-  // Only show organizations belonging to the selected parent.
+  // Only show SubDealers belonging to selected Dealer.
   const filteredSubDealers = useMemo(() => {
+    if (!dealerId) return [];
+
     return organizations.subDealers.filter(
-      (item) => !dealerId ||
-        String(item.dealerId) === String(dealerId)
+      (item) =>
+        String(item.dealerId?._id || item.dealerId) ===
+        String(dealerId)
     );
   }, [organizations.subDealers, dealerId]);
 
+  // Only show Companies belonging to selected SubDealer.
   const filteredCompanies = useMemo(() => {
+    if (!subDealerId) return [];
+
     return organizations.companies.filter(
-      (item) => !subDealerId ||
-        String(item.subDealerId) === String(subDealerId)
+      (item) =>
+        String(item.subDealerId?._id || item.subDealerId) ===
+        String(subDealerId)
     );
   }, [organizations.companies, subDealerId]);
 
+  // Only show Branches belonging to selected Company.
   const filteredBranches = useMemo(() => {
+    if (!companyId) return [];
+
     return organizations.branches.filter(
-      (item) => !companyId ||
-        String(item.companyId) === String(companyId)
+      (item) =>
+        String(item.companyId?._id || item.companyId) ===
+        String(companyId)
     );
   }, [organizations.branches, companyId]);
 
+  // Reset lower-level selections whenever parent changes.
   const handleDealerChange = (value) => {
     setDealerId(value);
     setSubDealerId("");
     setCompanyId("");
     setBranchId("");
+    setError("");
   };
 
   const handleSubDealerChange = (value) => {
     setSubDealerId(value);
     setCompanyId("");
     setBranchId("");
+    setError("");
   };
 
   const handleCompanyChange = (value) => {
     setCompanyId(value);
     setBranchId("");
+    setError("");
   };
 
+  const handleBranchChange = (value) => {
+    setBranchId(value);
+    setError("");
+  };
+
+  // Apply selected organization filters.
   const handleApply = () => {
     setError("");
 
@@ -151,6 +180,7 @@ function DashboardOrganizationFilter({ onApply }) {
     });
   };
 
+  // Reset is available only to WebMaster.
   const handleReset = () => {
     if (!isWebMaster) return;
 
@@ -158,6 +188,7 @@ function DashboardOrganizationFilter({ onApply }) {
     setSubDealerId("");
     setCompanyId("");
     setBranchId("");
+    setError("");
   };
 
   // Support common organization name field variations.
@@ -207,6 +238,7 @@ function DashboardOrganizationFilter({ onApply }) {
 
       <div className="sf-dashboard-filter-grid">
 
+        {/* Dealer */}
         <div className="sf-filter-field">
           <label>
             <FiBriefcase />
@@ -216,9 +248,11 @@ function DashboardOrganizationFilter({ onApply }) {
           <select
             value={dealerId}
             disabled={loading || isLocked(0)}
-            onChange={(e) => handleDealerChange(e.target.value)}
+            onChange={(e) =>
+              handleDealerChange(e.target.value)
+            }
           >
-            <option value="">All Dealers</option>
+            <option value="">Select Dealer</option>
 
             {organizations.dealers.map((item) => (
               <option key={item._id} value={item._id}>
@@ -228,6 +262,7 @@ function DashboardOrganizationFilter({ onApply }) {
           </select>
         </div>
 
+        {/* SubDealer */}
         <div className="sf-filter-field">
           <label>
             <FiUsers />
@@ -236,8 +271,14 @@ function DashboardOrganizationFilter({ onApply }) {
 
           <select
             value={subDealerId}
-            disabled={loading || isLocked(1)}
-            onChange={(e) => handleSubDealerChange(e.target.value)}
+            disabled={
+              loading ||
+              !dealerId ||
+              isLocked(1)
+            }
+            onChange={(e) =>
+              handleSubDealerChange(e.target.value)
+            }
           >
             <option value="">All SubDealers</option>
 
@@ -249,6 +290,7 @@ function DashboardOrganizationFilter({ onApply }) {
           </select>
         </div>
 
+        {/* Company */}
         <div className="sf-filter-field">
           <label>
             <FiHome />
@@ -257,8 +299,14 @@ function DashboardOrganizationFilter({ onApply }) {
 
           <select
             value={companyId}
-            disabled={loading || isLocked(2)}
-            onChange={(e) => handleCompanyChange(e.target.value)}
+            disabled={
+              loading ||
+              !subDealerId ||
+              isLocked(2)
+            }
+            onChange={(e) =>
+              handleCompanyChange(e.target.value)
+            }
           >
             <option value="">All Companies</option>
 
@@ -270,6 +318,7 @@ function DashboardOrganizationFilter({ onApply }) {
           </select>
         </div>
 
+        {/* Branch */}
         <div className="sf-filter-field">
           <label>
             <FiMapPin />
@@ -278,8 +327,14 @@ function DashboardOrganizationFilter({ onApply }) {
 
           <select
             value={branchId}
-            disabled={loading || isLocked(3)}
-            onChange={(e) => setBranchId(e.target.value)}
+            disabled={
+              loading ||
+              !companyId ||
+              isLocked(3)
+            }
+            onChange={(e) =>
+              handleBranchChange(e.target.value)
+            }
           >
             <option value="">All Branches</option>
 

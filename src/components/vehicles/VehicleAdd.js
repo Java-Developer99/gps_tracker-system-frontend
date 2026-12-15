@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
     FiArrowLeft,
     FiSave,
@@ -8,7 +8,13 @@ import {
 } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 
-import { getBranches } from "../../services/branchService";
+import { getMyOrganizationFilters } from "../../services/organizationFilterApi";
+
+import {
+    getVehicleOrganizationFilter,
+    saveVehicleOrganizationFilter,
+    getOrganizationId,
+} from "../common/VehicleOrganizationFilter";
 import { addVehicle } from "../../services/vehicleService";
 import { validateVehicle } from "../../utils/vehicleValidation";
 import { usePermission } from "../../context/PermissionContext";
@@ -30,7 +36,7 @@ const VehicleAdd = () => {
     const [branches, setBranches] = useState([]);
 
     const [formData, setFormData] = useState({
-        branchId: "",
+        branchId: getVehicleOrganizationFilter().branchId,
         vehicleType: "",
         regNo: "",
         make: "",
@@ -48,32 +54,139 @@ const VehicleAdd = () => {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
-    useEffect(() => {
+    const [organizations, setOrganizations] = useState({
+        dealers: [],
+        subDealers: [],
+        companies: [],
+        branches: [],
+    });
 
+    const [organizationFilter, setOrganizationFilter] = useState(
+        getVehicleOrganizationFilter
+    );
+
+    useEffect(() => {
         if (permissionsLoading || !canAddVehicles) {
             return;
         }
-        const fetchBranches = async () => {
+
+        const fetchOrganizations = async () => {
             try {
                 setLoadingBranches(true);
 
-                const data = await getBranches();
+                const result = await getMyOrganizationFilters();
+                const data = result?.organizations || {};
 
-                setBranches(Array.isArray(data) ? data : []);
+                setOrganizations({
+                    dealers: Array.isArray(data.dealers) ? data.dealers : [],
+                    subDealers: Array.isArray(data.subDealers)
+                        ? data.subDealers
+                        : [],
+                    companies: Array.isArray(data.companies)
+                        ? data.companies
+                        : [],
+                    branches: Array.isArray(data.branches)
+                        ? data.branches
+                        : [],
+                });
             } catch (err) {
-                console.error("Error fetching branches:", err);
+                console.error("Error fetching organization filters:", err);
 
                 setError(
                     err?.response?.data?.message ||
-                    "Unable to load branches."
+                    "Unable to load organization filters."
                 );
             } finally {
                 setLoadingBranches(false);
             }
         };
 
-        fetchBranches();
+        fetchOrganizations();
     }, [permissionsLoading, canAddVehicles]);
+
+    const filteredSubDealers = useMemo(() => {
+        if (!organizationFilter.dealerId) return [];
+
+        return organizations.subDealers.filter(
+            (item) =>
+                getOrganizationId(item.dealerId) ===
+                organizationFilter.dealerId
+        );
+    }, [organizations.subDealers, organizationFilter.dealerId]);
+
+
+    const filteredCompanies = useMemo(() => {
+        if (!organizationFilter.subDealerId) return [];
+
+        return organizations.companies.filter(
+            (item) =>
+                getOrganizationId(item.subDealerId) ===
+                organizationFilter.subDealerId
+        );
+    }, [organizations.companies, organizationFilter.subDealerId]);
+
+
+    const filteredBranches = useMemo(() => {
+        if (!organizationFilter.companyId) return [];
+
+        return organizations.branches.filter(
+            (item) =>
+                getOrganizationId(item.companyId) ===
+                organizationFilter.companyId
+        );
+    }, [organizations.branches, organizationFilter.companyId]);
+
+    const handleOrganizationChange = (name, value) => {
+        setOrganizationFilter((prev) => {
+            const next = {
+                ...prev,
+                [name]: value,
+            };
+
+            if (name === "dealerId") {
+                next.subDealerId = "";
+                next.companyId = "";
+                next.branchId = "";
+            }
+
+            if (name === "subDealerId") {
+                next.companyId = "";
+                next.branchId = "";
+            }
+
+            if (name === "companyId") {
+                next.branchId = "";
+            }
+
+            saveVehicleOrganizationFilter(next);
+
+            return next;
+        });
+
+        if (name !== "branchId") {
+            setFormData((prev) => ({
+                ...prev,
+                branchId: "",
+            }));
+
+            setErrors((prev) => ({
+                ...prev,
+                branchId: "",
+            }));
+        } else {
+            setFormData((prev) => ({
+                ...prev,
+                branchId: value,
+            }));
+
+            setErrors((prev) => ({
+                ...prev,
+                branchId: "",
+            }));
+        }
+
+        setError("");
+    };
 
     const handleBack = () => {
         navigate("/vehicle");
@@ -259,6 +372,78 @@ const VehicleAdd = () => {
                     onSubmit={handleSubmit}
                 >
                     <div className="sf-vehicle-form-grid">
+                        {/* DEALER */}
+                        <div className="sf-vehicle-form-group">
+                            <label>
+                                Dealer
+                                <span>*</span>
+                            </label>
+
+                            <select
+                                value={organizationFilter.dealerId}
+                                onChange={(e) =>
+                                    handleOrganizationChange("dealerId", e.target.value)
+                                }
+                                disabled={loadingBranches || saving}
+                            >
+                                <option value="">Select Dealer</option>
+
+                                {organizations.dealers.map((dealer) => (
+                                    <option key={dealer._id} value={dealer._id}>
+                                        {dealer.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* SUBDEALER */}
+                        <div className="sf-vehicle-form-group">
+                            <label>
+                                SubDealer
+                                <span>*</span>
+                            </label>
+
+                            <select
+                                value={organizationFilter.subDealerId}
+                                onChange={(e) =>
+                                    handleOrganizationChange("subDealerId", e.target.value)
+                                }
+                                disabled={!organizationFilter.dealerId || loadingBranches || saving}
+                            >
+                                <option value="">Select SubDealer</option>
+
+                                {filteredSubDealers.map((item) => (
+                                    <option key={item._id} value={item._id}>
+                                        {item.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* COMPANY */}
+                        <div className="sf-vehicle-form-group">
+                            <label>
+                                Company
+                                <span>*</span>
+                            </label>
+
+                            <select
+                                value={organizationFilter.companyId}
+                                onChange={(e) =>
+                                    handleOrganizationChange("companyId", e.target.value)
+                                }
+                                disabled={!organizationFilter.subDealerId || loadingBranches || saving}
+                            >
+                                <option value="">Select Company</option>
+
+                                {filteredCompanies.map((item) => (
+                                    <option key={item._id} value={item._id}>
+                                        {item.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
                         {/* BRANCH */}
                         <div className="sf-vehicle-form-group">
                             <label>
@@ -269,8 +454,10 @@ const VehicleAdd = () => {
                             <select
                                 name="branchId"
                                 value={formData.branchId}
-                                onChange={handleChange}
-                                disabled={loadingBranches || saving}
+                                onChange={(e) =>
+                                    handleOrganizationChange("branchId", e.target.value)
+                                }
+                                disabled={!organizationFilter.companyId || loadingBranches || saving}
                                 className={
                                     errors.branchId
                                         ? "sf-vehicle-form-input-error"
@@ -280,14 +467,11 @@ const VehicleAdd = () => {
                                 <option value="">
                                     {loadingBranches
                                         ? "Loading branches..."
-                                        : "Select branch"}
+                                        : "Select Branch"}
                                 </option>
 
-                                {branches.map((branch) => (
-                                    <option
-                                        key={branch._id}
-                                        value={branch._id}
-                                    >
+                                {filteredBranches.map((branch) => (
+                                    <option key={branch._id} value={branch._id}>
                                         {branch.name}
                                     </option>
                                 ))}
