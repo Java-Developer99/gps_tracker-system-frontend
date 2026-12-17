@@ -6,10 +6,17 @@ import {
     FiAlertCircle,
     FiCheckCircle,
     FiShield,
+    FiLock,
+    FiEye,
+    FiEyeOff,
 } from "react-icons/fi";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { getUserById, updateUser } from "../../services/userService";
+import {
+    getUserById,
+    updateUser,
+    changeUserPassword,
+} from "../../services/userService";
 import { getDealers } from "../../services/dealerService";
 import { getSubDealers } from "../../services/subDealerService";
 import { getCompanies } from "../../services/companyService";
@@ -66,9 +73,36 @@ const ReadOnlyField = ({ label, value }) => (
     </div>
 );
 
+const getAuthenticatedUserId = () => {
+    try {
+        const token = localStorage.getItem("token");
+
+        if (!token) return null;
+
+        const payload = token.split(".")[1];
+        const base64 = payload
+            .replace(/-/g, "+")
+            .replace(/_/g, "/");
+
+        const decoded = JSON.parse(atob(base64));
+
+        return decoded.userId || null;
+    } catch (error) {
+        console.error("Unable to identify logged-in user:", error);
+        return null;
+    }
+};
+
 function EditUser() {
     const navigate = useNavigate();
     const { id } = useParams();
+
+    const loggedInUserId = getAuthenticatedUserId();
+    const loggedInRole = localStorage.getItem("role");
+
+    const canResetOtherUserPassword =
+        loggedInRole === "WebMaster" &&
+        loggedInUserId !== id;
 
     const {
         hasPermission,
@@ -100,6 +134,18 @@ function EditUser() {
 
     const [loadingData, setLoadingData] = useState(true);
     const [saving, setSaving] = useState(false);
+
+    const [passwordData, setPasswordData] = useState({
+        newPassword: "",
+        confirmPassword: "",
+    });
+
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+    const [passwordError, setPasswordError] = useState("");
+    const [passwordSuccess, setPasswordSuccess] = useState("");
+    const [passwordSaving, setPasswordSaving] = useState(false);
 
     const handleBack = () => navigate("/user");
 
@@ -278,6 +324,77 @@ function EditUser() {
             );
         } finally {
             setSaving(false);
+        }
+    };
+
+    const handlePasswordReset = async (event) => {
+        event.preventDefault();
+
+        setPasswordError("");
+        setPasswordSuccess("");
+
+        if (!canResetOtherUserPassword) {
+            setPasswordError(
+                "You are not authorized to reset this user's password."
+            );
+            return;
+        }
+
+        const { newPassword, confirmPassword } = passwordData;
+
+        if (!newPassword || !confirmPassword) {
+            setPasswordError("Please fill in both password fields.");
+            return;
+        }
+
+        if (newPassword.length < 8) {
+            setPasswordError(
+                "New password must contain at least 8 characters."
+            );
+            return;
+        }
+
+        if (new TextEncoder().encode(newPassword).length > 72) {
+            setPasswordError(
+                "New password cannot exceed 72 bytes."
+            );
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            setPasswordError(
+                "New password and confirmation do not match."
+            );
+            return;
+        }
+
+        try {
+            setPasswordSaving(true);
+
+            const response = await changeUserPassword(id, {
+                newPassword,
+                confirmPassword,
+            });
+
+            setPasswordSuccess(
+                response.message || "User password reset successfully."
+            );
+
+            setPasswordData({
+                newPassword: "",
+                confirmPassword: "",
+            });
+
+        } catch (error) {
+            console.error("Error resetting user password:", error);
+
+            setPasswordError(
+                error.response?.data?.message ||
+                "Unable to reset password. Please try again."
+            );
+
+        } finally {
+            setPasswordSaving(false);
         }
     };
 
@@ -588,6 +705,7 @@ function EditUser() {
                         </span>
                     </div>
 
+
                     <div className="sf-user-form-footer">
                         <button
                             type="button"
@@ -611,6 +729,108 @@ function EditUser() {
                     </div>
                 </form>
             </div>
+            {canResetOtherUserPassword && (
+                <div className="sf-user-form-password-section">
+                    <div className="sf-user-form-section">
+                        <h3>
+                            <FiLock /> Reset User Password
+                        </h3>
+                        <p>
+                            Set a new password for this user. Their current
+                            password is not required.
+                        </p>
+                    </div>
+
+                    {passwordError && (
+                        <div className="sf-user-form-message sf-user-form-error">
+                            <FiAlertCircle />
+                            <span>{passwordError}</span>
+                        </div>
+                    )}
+
+                    {passwordSuccess && (
+                        <div className="sf-user-form-message sf-user-form-success">
+                            <FiCheckCircle />
+                            <span>{passwordSuccess}</span>
+                        </div>
+                    )}
+
+                    <form onSubmit={handlePasswordReset} className="sf-user-form">
+                        <div className="sf-user-form-grid">
+                            <div className="sf-user-form-group">
+                                <label>New Password</label>
+                                <div className="sf-admin-password-field">
+                                    <input
+                                        type={showNewPassword ? "text" : "password"}
+                                        value={passwordData.newPassword}
+                                        onChange={(e) =>
+                                            setPasswordData((previous) => ({
+                                                ...previous,
+                                                newPassword: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="Enter new password"
+                                        disabled={passwordSaving}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setShowNewPassword((previous) => !previous)
+                                        }
+                                        aria-label={showNewPassword ? "Hide password" : "Show password"}
+                                    >
+                                        {showNewPassword ? <FiEyeOff /> : <FiEye />}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="sf-user-form-group">
+                                <label>Confirm New Password</label>
+                                <div className="sf-admin-password-field">
+                                    <input
+                                        type={showConfirmPassword ? "text" : "password"}
+                                        value={passwordData.confirmPassword}
+                                        onChange={(e) =>
+                                            setPasswordData((previous) => ({
+                                                ...previous,
+                                                confirmPassword: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="Confirm new password"
+                                        disabled={passwordSaving}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setShowConfirmPassword((previous) => !previous)
+                                        }
+                                        aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                                    >
+                                        {showConfirmPassword ? <FiEyeOff /> : <FiEye />}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p className="sf-user-password-hint">
+                            Minimum 8 characters. Maximum 72 UTF-8 bytes.
+                        </p>
+
+                        <div className="sf-user-form-footer">
+                            <button
+                                type="submit"
+                                className="sf-user-form-save-button"
+                                disabled={passwordSaving}
+                            >
+                                <FiLock />
+                                <span>
+                                    {passwordSaving ? "Resetting Password..." : "Reset Password"}
+                                </span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
         </div>
     );
 }

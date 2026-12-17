@@ -45,6 +45,7 @@ import Function from "../components/permissions/Function";
 import Alert from "../components/alert/Alert";
 import { usePermission } from "../context/PermissionContext";
 import LiveFilterPage from "../components/pages/LiveFilterPage";
+import ChangePassword from "../components/user/ChangePassword";
 
 function PermissionRoute({ functionName, children }) {
   const { hasPermission, loading } = usePermission();
@@ -123,6 +124,7 @@ function AppRoutes() {
           <Route path="/user/add" element={<AddUser />} />
           <Route path="/user/edit/:id" element={<EditUser />} />
           <Route path="/user/:id" element={<UserView />} />
+          <Route path="/change-password" element={<ChangePassword/>}/>
 
           {/* UserPermissions */}
           <Route

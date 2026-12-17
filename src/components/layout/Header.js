@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiBell, FiChevronDown, FiUser, FiLogOut } from "react-icons/fi";
+import {
+  FiBell,
+  FiChevronDown,
+  FiUser,
+  FiLogOut,
+  FiLock,
+} from "react-icons/fi";
 
 function Header() {
   const navigate = useNavigate();
@@ -73,9 +79,8 @@ function Header() {
             </div>
 
             <FiChevronDown
-              className={`sf-profile-chevron ${
-                isProfileOpen ? "sf-rotate" : ""
-              }`}
+              className={`sf-profile-chevron ${isProfileOpen ? "sf-rotate" : ""
+                }`}
             />
           </button>
 
@@ -93,6 +98,18 @@ function Header() {
               </div>
 
               <div className="sf-dropdown-divider" />
+
+              <button
+                type="button"
+                className="sf-dropdown-logout"
+                onClick={() => {
+                  setIsProfileOpen(false);
+                  navigate("/change-password");
+                }}
+              >
+                <FiLock />
+                <span>Change Password</span>
+              </button>
 
               <button
                 type="button"

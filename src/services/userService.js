@@ -34,3 +34,13 @@ export const getUserPermissions = async (id) => {
     const response = await api.get(`/api/user/${id}/permissions`);
     return response.data;
 };
+
+
+export const changeUserPassword = async (id, passwordData) => {
+    const response = await api.patch(
+        `/api/user/${id}/password`,
+        passwordData
+    );
+
+    return response.data;
+};

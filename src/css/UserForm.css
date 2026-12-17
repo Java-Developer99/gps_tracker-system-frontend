@@ -468,3 +468,63 @@
         min-height: 43px;
     }
 }
+
+
+/* WebMaster password reset section */
+.sf-user-form-password-section {
+    margin-top: 28px;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.sf-user-form-password-section .sf-user-form-section {
+    margin-bottom: 20px;
+}
+
+.sf-user-form-password-section .sf-user-form-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sf-user-form-password-section .sf-user-form-section p {
+    margin-top: 8px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.sf-admin-password-field {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.sf-admin-password-field input {
+    width: 100%;
+    padding-right: 45px;
+}
+
+.sf-admin-password-field button {
+    position: absolute;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.sf-user-password-hint {
+    margin-top: 10px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.sf-user-form-password-section .sf-user-form-footer {
+    margin-top: 20px;
+}
